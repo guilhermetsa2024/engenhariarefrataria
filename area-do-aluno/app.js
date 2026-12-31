@@ -217,6 +217,27 @@ export async function cursosMatriculados() {
   } catch (e) { throw new Error(traduzErro(e)); }
 }
 
+// Matrículas ativas com prazo: [{ curso, expira_em }] (null = demonstração sem cadastro: tudo liberado)
+export async function minhasMatriculas() {
+  if (MODO_DEMO) {
+    const u = await demo.sessao();
+    if (!u) return null;
+    const agora = new Date();
+    return (await demo.listar("matriculas"))
+      .filter((m) => m.aluno === u.id && (!m.expira_em || new Date(m.expira_em) > agora))
+      .map((m) => ({ curso: m.curso, expira_em: m.expira_em || null }));
+  }
+  const { auth, db } = await fb();
+  try {
+    const s = await db.collection("matriculas").where("user_id", "==", auth.currentUser.uid).get();
+    const agora = new Date();
+    return s.docs.map((d) => d.data())
+      .map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em) }))
+      .filter((m) => !m.expira_em || m.expira_em > agora)
+      .map((m) => ({ curso: m.curso, expira_em: m.expira_em ? m.expira_em.toISOString() : null }));
+  } catch (e) { throw new Error(traduzErro(e)); }
+}
+
 export async function aulasConcluidas() {
   if (MODO_DEMO) {
     const u = await demo.sessao();
@@ -254,7 +275,11 @@ export async function marcarAula(aulaId, concluida) {
 }
 
 export function ultimaAula(slug) { return local.get("tsa_ultima_" + slug, null); }
-export function guardarUltimaAula(slug, aulaId) { local.set("tsa_ultima_" + slug, aulaId); }
+export function guardarUltimaAula(slug, aulaId) {
+  local.set("tsa_ultima_" + slug, aulaId);
+  local.set("tsa_ultimo_acesso", { curso: slug, aula: aulaId, em: new Date().toISOString() });
+}
+export function ultimoAcesso() { return local.get("tsa_ultimo_acesso", null); }
 
 // ───────────────── Administração ─────────────────
 // No site real, só quem tem um documento em "admins" no Firestore passa daqui — e,

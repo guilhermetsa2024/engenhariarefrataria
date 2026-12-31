@@ -134,7 +134,12 @@ async function carregarCustos() {
   const el = document.getElementById("custos");
   let u;
   try { u = await usoMateriais(); }
-  catch (e) { el.innerHTML = `<div class="custo-card"><h2>Custos dos materiais (PDFs)</h2><p class="custo-motivo">${esc(e.message)}</p></div>`; return; }
+  catch (e) {
+    const falta = /não configurado/i.test(e.message);
+    el.innerHTML = `<div class="custo-card ${falta ? "ok" : "medio"}"><div class="custo-cab"><h2>Custos dos materiais (PDFs)</h2><span class="custo-selo ${falta ? "ok" : "medio"}">${falta ? "Sem custo" : "Indisponível"}</span></div>
+      <p class="custo-motivo">${falta ? "Os materiais ainda não estão ligados: falta colocar a chave do servidor no Netlify. Enquanto isso, não há nenhum custo." : esc(e.message)}</p></div>`;
+    return;
+  }
 
   if (!u.ativo) {
     el.innerHTML = `<div class="custo-card ok"><div class="custo-cab"><h2>Custos dos materiais (PDFs)</h2><span class="custo-selo ok">Sem custo</span></div>

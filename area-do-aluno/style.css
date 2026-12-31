@@ -256,3 +256,28 @@ button{font:inherit;cursor:pointer}
 .custo-motivo b{color:var(--ink)}
 .custo-nota,.custo-exemplo{color:var(--muted);font-size:12.5px;margin-top:8px}
 .custo-exemplo{margin:-4px 0 12px}
+
+/* ── painel do aluno ── */
+.continuar{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--surface);border:1px solid rgba(232,116,10,.35);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+.cont-capa{height:96px;border-radius:10px;display:grid;place-items:center}
+.cont-capa span{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-size:16px}
+.cont-txt h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:24px;line-height:1.15;margin:4px 0 2px}
+.cont-txt p{color:var(--muted);font-size:14px;margin-bottom:10px}
+.cont-txt .barra{max-width:520px}.cont-txt .barra-txt{max-width:520px;margin-top:6px}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:8px}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:grid;gap:4px}
+.res-t{color:var(--muted);font-size:13px}
+.res b{font-family:'DM Serif Display',serif;font-weight:400;font-size:32px;line-height:1.1;color:var(--ink)}
+.res b small{font-size:18px;color:var(--muted)}
+.res-s{color:var(--muted);font-size:12.5px}
+.res.alerta{border-color:rgba(224,165,38,.5)}.res.alerta b{color:#f3c661}
+.barra.mini{display:block;height:6px;margin-top:6px}
+.prox{font-size:13.5px;color:var(--muted)}.prox b{color:#d6d0c7;font-weight:600}
+.acesso{font-size:12.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.acesso.alerta{color:#f3c661}
+.selo-ok{position:absolute;top:14px;right:14px;background:rgba(63,178,127,.9);color:#06140d;font-weight:700;font-size:12px;padding:5px 9px;border-radius:6px}
+.mat-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:10px}
+.mat-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);text-align:left}
+.mat-item:hover{border-color:rgba(232,116,10,.5)}
+.mat-nome{display:grid;min-width:0}.mat-nome b{font-size:14.5px}.mat-nome small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.continuar{grid-template-columns:1fr}.cont-capa{height:120px}}
