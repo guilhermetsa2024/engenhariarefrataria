@@ -325,3 +325,6 @@ button{font:inherit;cursor:pointer}
 .vis-top{margin:0 0 10px;padding-left:20px;display:grid;gap:4px;font-size:13.5px}
 .vis-top li span{color:var(--ink)}.vis-top li b{float:right;color:var(--muted);font-weight:600}
 @media (max-width:600px){.vis-numeros{grid-template-columns:1fr}.vis-col small{font-size:8px}}
+.btn-voltar{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600}
+.btn-voltar:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.conta-acoes{display:flex;align-items:center;gap:16px;flex-wrap:wrap}

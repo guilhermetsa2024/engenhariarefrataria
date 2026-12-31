@@ -1,5 +1,6 @@
 import { MODO_DEMO, TERMOS_VERSAO, avisoDemo, exigirLogin, sair, meuPerfil, atualizarNome, aceitarTermos,
   exportarMeusDados, confirmarIdentidade, excluirMinhaConta, trocarSenhaPorEmail, esc } from "./app.js";
+import { baixarDadosEmPDF } from "./pdf-dados.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
@@ -47,6 +48,11 @@ document.getElementById("f-nome").onsubmit = (ev) => { ev.preventDefault(); ocup
 }); };
 
 document.getElementById("btn-baixar").onclick = (ev) => ocupado(ev.currentTarget, async () => {
+  await baixarDadosEmPDF(await exportarMeusDados());
+  mostrar("PDF gerado. Veja a pasta de downloads.", "ok");
+});
+
+document.getElementById("btn-json").onclick = (ev) => ocupado(ev.currentTarget, async () => {
   const dados = await exportarMeusDados();
   const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
