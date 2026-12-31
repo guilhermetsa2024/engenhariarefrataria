@@ -226,3 +226,10 @@ button{font:inherit;cursor:pointer}
 .ass-lateral .lista{position:relative}
 .topo nav a{white-space:nowrap}
 @media(max-width:600px){.marca small{display:none}.topo nav{gap:10px}.topo-in{gap:10px}}
+
+/* botão "Continuar com Google" */
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:9px;padding:11px 16px;font-weight:600;font-size:15px;font-family:'Space Grotesk',system-ui,sans-serif}
+.btn-google:hover{background:#f6f7f8}
+.btn-google:disabled{opacity:.6;cursor:wait}
+.ou{display:flex;align-items:center;gap:12px;margin:18px 0 20px;color:var(--muted);font-size:12.5px}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}

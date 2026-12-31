@@ -1,4 +1,4 @@
-import { MODO_DEMO, avisoDemo, usuarioAtual, entrar, cadastrar, recuperarSenha } from "./app.js";
+import { MODO_DEMO, avisoDemo, usuarioAtual, entrar, entrarComGoogle, concluirLoginGoogle, cadastrar, recuperarSenha } from "./app.js";
 
 document.getElementById("demo").innerHTML = avisoDemo(true);
 const msg = document.getElementById("msg");
@@ -9,6 +9,7 @@ function irPara(painel) {
   limpar();
   document.querySelectorAll("[data-painel]").forEach((f) => (f.hidden = f.dataset.painel !== painel));
   document.querySelectorAll(".abas button").forEach((b) => b.setAttribute("aria-selected", b.dataset.aba === painel));
+  document.getElementById("bloco-google").hidden = painel === "recuperar";
   }
 document.querySelectorAll("[data-aba]").forEach((b) => b.onclick = () => irPara(b.dataset.aba));
 document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => irPara(b.dataset.ir));
@@ -37,5 +38,15 @@ document.getElementById("f-recuperar").onsubmit = (ev) => { ev.preventDefault();
 
 
 
-// Quem já está logado vai direto para o painel
-usuarioAtual().then((u) => { if (u) location.replace("painel.html"); }).catch(() => {});
+document.getElementById("btn-google").onclick = async (ev) => {
+  const btn = ev.currentTarget; btn.disabled = true; limpar();
+  try { if (await entrarComGoogle()) location.href = "painel.html"; }
+  catch (e) { mostrar(e.message); }
+  finally { btn.disabled = false; }
+};
+
+// Volta de um login com Google feito em outra aba; ou quem já está logado vai direto ao painel
+concluirLoginGoogle()
+  .then((u) => u || usuarioAtual())
+  .then((u) => { if (u) location.replace("painel.html"); })
+  .catch((e) => mostrar(e.message));

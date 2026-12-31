@@ -56,6 +56,8 @@ function traduzErro(e) {
   if (/network-request-failed|unavailable/.test(c)) return "Sem conexão com o servidor. Verifique sua internet e tente de novo.";
   if (/permission-denied/.test(c)) return "Você não tem permissão para isso.";
   if (/user-disabled/.test(c)) return "Esta conta foi desativada. Fale com a TSA.";
+  if (/account-exists-with-different-credential/.test(c)) return "Este e-mail já tem cadastro com senha. Entre com e-mail e senha.";
+  if (/unauthorized-domain|operation-not-allowed/.test(c)) return "O login com Google ainda não está liberado para este endereço.";
   return m;
 }
 
@@ -94,6 +96,47 @@ export async function entrar(email, senha) {
     throw new Error(`Confirme seu e-mail antes de entrar: reenviamos o link para ${email}. Veja também a caixa de spam.`);
   }
   return usuarioAtual();
+}
+
+// ── Login com Google ──
+// Cria o perfil (nome e e-mail) na primeira vez que o aluno entra.
+async function garantirPerfil(user) {
+  const { f, db } = await fb();
+  const ref = db.doc(`perfis/${user.uid}`);
+  const atual = await ref.get().catch(() => null);
+  if (atual && atual.exists) return;
+  await ref.set({
+    nome: String(user.displayName || "").trim().slice(0, 120),
+    email: user.email,
+    criado_em: f.firestore.FieldValue.serverTimestamp(),
+  }).catch(() => {});
+}
+
+export async function entrarComGoogle() {
+  if (MODO_DEMO) throw new Error("No modo demonstração, use “Criar conta” com e-mail. O botão do Google funciona no site real.");
+  const { f, auth } = await fb();
+  const provedor = new f.auth.GoogleAuthProvider();
+  provedor.setCustomParameters({ prompt: "select_account" });
+  let cred;
+  try { cred = await auth.signInWithPopup(provedor); }
+  catch (e) {
+    if (/popup-closed-by-user|cancelled-popup-request/.test(e.code || "")) return null; // o aluno fechou a janela
+    if (/popup-blocked/.test(e.code || "")) { await auth.signInWithRedirect(provedor); return null; }
+    throw new Error(traduzErro(e));
+  }
+  await garantirPerfil(cred.user);
+  return usuarioAtual();
+}
+
+// Conclui o login com Google quando ele precisou abrir em outra aba (celulares)
+export async function concluirLoginGoogle() {
+  if (MODO_DEMO) return null;
+  const { auth } = await fb();
+  try {
+    const r = await auth.getRedirectResult();
+    if (r && r.user) { await garantirPerfil(r.user); return usuarioAtual(); }
+  } catch (e) { throw new Error(traduzErro(e)); }
+  return null;
 }
 
 export async function cadastrar(nome, email, senha) {

@@ -31,6 +31,8 @@ nenhuma senha guardada).
 1. Acesse console.firebase.google.com com sua conta Google → **Adicionar projeto**
    → nome `tsa-area-do-aluno`. O Google Analytics pode ficar desligado.
 2. **Authentication → Vamos começar → E-mail/senha → Ativar** (deixe "link de e-mail" desligado).
+   Depois, **Adicionar novo provedor → Google → Ativar**, com nome público
+   "TSA Materiais & Metalurgia" e o seu e-mail de suporte → Salvar.
 3. **Authentication → Configurações → Domínios autorizados**: adicione
    `www.tsametalurgia.com.br`, `tsametalurgia.com.br` e, para os testes,
    `deploy-preview-1--engenhariarefrataria.netlify.app`.
@@ -125,7 +127,7 @@ Quem não está em `admins` vê "Acesso restrito" — e, mesmo que mexa na pági
 | Ameaça | Proteção |
 |---|---|
 | Ver o vídeo sem pagar | O ID do vídeo nunca está na página; o servidor só gera o link após conferir login, e-mail confirmado, matrícula e prazo. |
-| Conta falsa / e-mail de outra pessoa | Só entra quem confirma o e-mail pelo link. |
+| Conta falsa / e-mail de outra pessoa | Só entra quem confirma o e-mail pelo link (ou entra com a conta Google, já verificada). |
 | Compartilhar a senha | **Uma sessão por conta**: o login mais recente derruba o anterior (o vídeo para no outro aparelho). |
 | Repassar o link do vídeo | Link assinado, vale 2 horas e só toca no seu domínio. |
 | Baixar o vídeo | Links temporários + MediaCage DRM + bloqueio de MP4. |
