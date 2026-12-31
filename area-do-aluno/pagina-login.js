@@ -26,7 +26,7 @@ document.getElementById("f-entrar").onsubmit = (ev) => { ev.preventDefault(); en
 }); };
 
 document.getElementById("f-cadastro").onsubmit = (ev) => { ev.preventDefault(); enviar(ev.target, async () => {
-  const r = await cadastrar(ev.target["c-nome"].value.trim(), ev.target["c-email"].value.trim(), ev.target["c-senha"].value);
+  const r = await cadastrar(ev.target["c-nome"].value.trim(), ev.target["c-email"].value.trim(), ev.target["c-senha"].value, ev.target["c-aceite"].checked);
   if (r.precisaConfirmar) { ev.target.reset(); irPara("entrar"); mostrar("Conta criada! Enviamos um link de confirmação para o seu e-mail. Clique nele e depois entre aqui. Veja também a caixa de spam.", "ok"); }
   else location.href = "painel.html";
 }); };
@@ -44,6 +44,11 @@ document.getElementById("btn-google").onclick = async (ev) => {
   catch (e) { mostrar(e.message); }
   finally { btn.disabled = false; }
 };
+
+if (new URLSearchParams(location.search).get("conta") === "excluida") {
+  mostrar("Sua conta e seus dados foram excluídos.", "ok");
+  history.replaceState(null, "", "index.html");
+}
 
 // Volta de um login com Google feito em outra aba; ou quem já está logado vai direto ao painel
 concluirLoginGoogle()

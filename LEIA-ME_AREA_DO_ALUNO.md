@@ -8,6 +8,9 @@ area-do-aluno/
   painel.html, pagina-painel.js  → "Meus cursos" com progresso
   curso.html, pagina-curso.js    → aula: player protegido, módulos, resumo, materiais
   admin.html, pagina-admin.js    → administração: alunos, liberar cursos, progresso
+  conta.html, pagina-conta.js    → Minha conta: ver, corrigir, baixar e excluir os dados (LGPD)
+  privacidade.html, termos.html  → política de privacidade e termos de uso
+  fontes/, fontes.css            → fontes hospedadas no próprio site
   catalogo.js                    → SEUS CURSOS (módulos, aulas, resumos, materiais) — edite aqui
   config.js                      → configuração pública do Firebase
   app.js, demo-store.js, style.css
@@ -15,6 +18,7 @@ area-do-aluno/
 netlify/functions/video-url.mjs     → libera vídeo só para aluno matriculado
 netlify/functions/material-url.mjs  → libera PDFs/slides só para aluno matriculado
 netlify/functions/uso-materiais.mjs → uso dos PDFs x faixa gratuita (aviso de custos do admin)
+netlify/functions/excluir-conta.mjs → exclui a conta e todos os dados do aluno
 netlify/lib/acesso.mjs              → verificação comum (login, e-mail, sessão, matrícula)
 firebase/firestore.rules            → regras de segurança do banco
 firebase/storage.rules              → regras dos arquivos (bloqueia acesso direto)
@@ -113,8 +117,8 @@ Quem não está em `admins` vê "Acesso restrito" — e, mesmo que mexa na pági
 - [ ] O arquivo `.json` da conta de serviço guardado em local seguro (ou apagado) — nunca no repositório.
 
 ### Firebase
-- [ ] Regras do Firestore e do Storage publicadas (arquivos da pasta `firebase/`).
-- [ ] Só os domínios do site em **Domínios autorizados**. Depois do lançamento, remova o de prévia.
+- [ ] Regras do Firestore e do Storage publicadas (arquivos da pasta `firebase/`) — **republique sempre que o arquivo mudar**.
+- [ ] Só os domínios do site em **Domínios autorizados**. Depois do lançamento, remova `localhost` e o endereço de prévia.
 - [ ] (Recomendado) **Authentication → Configurações → Política de senha**: mínimo 8, com letras e números.
 - [ ] (Recomendado, com o cadastro aberto ao público) **App Check** com reCAPTCHA, contra robôs.
 
@@ -154,9 +158,36 @@ e foi feito — é tornar isso trabalhoso e rastreável.
 - O Firebase **não pausa** projetos parados.
 - Vídeos: Bunny, cobrado por uso (veja a tabela atual no site deles).
 
-## LGPD
-Coletamos só nome e e-mail. Publique uma política de privacidade curta. Para apagar um aluno:
-Firebase → Authentication → Usuários → excluir, e apague o documento dele em `perfis`.
+## LGPD (Lei Geral de Proteção de Dados)
+
+O que já está pronto no código:
+
+| Exigência | Onde |
+|---|---|
+| Informar quem trata os dados, para quê, com quem compartilha e por quanto tempo | `area-do-aluno/privacidade.html` |
+| Regras de uso, licença pessoal, arrependimento de 7 dias (CDC art. 49) | `area-do-aluno/termos.html` |
+| Aceite registrado (versão e data) | Caixa obrigatória no cadastro e aviso no botão do Google; gravado em `perfis` |
+| Acesso e portabilidade | **Minha conta → Baixar meus dados** (arquivo JSON) |
+| Correção | **Minha conta → Corrigir nome** |
+| Eliminação | **Minha conta → Excluir minha conta** (pede a senha ou o Google de novo; apaga perfil, matrículas, progresso, sessão e login) |
+| Sem rastreadores de terceiros | Fontes e bibliotecas servidas pelo próprio site; sem Analytics, sem cookies de publicidade |
+
+**Antes de publicar, preencha os campos laranja** (`a preencher: …`) das duas páginas:
+nome/CNPJ ou CPF, endereço, e-mail do canal de privacidade, e-mail de atendimento e data.
+Para isso, procure `class="preencher"` nos arquivos `privacidade.html` e `termos.html`.
+
+**Quando mudar os textos:** aumente `TERMOS_VERSAO` em `area-do-aluno/app.js` (ex.: `"1.1"`).
+Quem aceitou a versão antiga verá o pedido de novo aceite em **Minha conta**.
+
+**Conta de administrador** não se exclui pela página (para não trancar a gestão). Para isso,
+apague antes o documento dela em `admins` no Firestore.
+
+**Pedidos por e-mail** (bloqueio, informação sobre compartilhamento etc.): responda pelo canal
+de privacidade. Para apagar um aluno manualmente: Authentication → Usuários → excluir, e apague
+os documentos dele em `perfis`, `matriculas`, `progresso` e `sessoes`.
+
+> Os textos legais são um modelo bem fundamentado, mas não substituem a revisão de um advogado,
+> principalmente antes de começar a vender.
 
 ## Testar no computador (modo demonstração)
 Dê dois cliques em `ABRIR_PREVIA_AREA_DO_ALUNO.bat` (precisa do Python).

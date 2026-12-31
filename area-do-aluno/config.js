@@ -28,6 +28,7 @@ export const CONFIG = {
   VIDEO_API: "/api/video-url",
   MATERIAL_API: "/api/material-url",
   USO_API: "/api/uso-materiais",
+  EXCLUIR_API: "/api/excluir-conta",
 
   // Só para testes locais com o simulador do Firebase. Deixe vazio.
   EMULADOR_AUTH: "",

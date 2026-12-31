@@ -281,3 +281,32 @@ button{font:inherit;cursor:pointer}
 .mat-item:hover{border-color:rgba(232,116,10,.5)}
 .mat-nome{display:grid;min-width:0}.mat-nome b{font-size:14.5px}.mat-nome small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.continuar{grid-template-columns:1fr}.cont-capa{height:120px}}
+
+/* ── Aceite, páginas legais e Minha conta (LGPD) ── */
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:4px 0 16px;line-height:1.45;cursor:pointer}
+.aceite input{margin-top:2px;width:16px;height:16px;accent-color:var(--accent);flex:none}
+.aceite a,.aviso-aceite a,.links-legais a,.doc a,.conta a,.rodape a{color:var(--accent)}
+.aviso-aceite{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0;line-height:1.45}
+.links-legais{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+.rodape{border-top:1px solid var(--line);margin-top:56px;padding:22px 0;font-size:13px;color:var(--muted)}
+.doc{max-width:820px;padding-top:36px;padding-bottom:20px;line-height:1.65}
+.doc h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:40px;margin:8px 0 6px}
+.doc h2{font-size:19px;font-weight:600;margin:34px 0 10px}
+.doc p,.doc li{color:#c9cfdb;font-size:15px}
+.doc p{margin:0 0 12px}.doc ul{margin:0 0 12px;padding-left:22px}.doc li{margin-bottom:6px}
+.doc-versao{font-size:13px!important;color:var(--muted)!important}
+.doc-indice{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0 6px}
+.doc-indice a{text-decoration:none}
+.preencher{background:rgba(232,116,10,.16);border:1px dashed var(--accent);color:#ffc58f;border-radius:5px;padding:1px 6px;font-size:.92em}
+.conta{max-width:820px}
+.conta-bloco{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.conta-bloco h2{font-size:17px;font-weight:600;margin-bottom:8px}
+.conta-bloco p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:14px}
+.conta-bloco.perigo{border-color:rgba(229,84,75,.45)}
+.conta-dados{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;font-size:14px;margin-bottom:18px}
+.conta-dados dt{color:var(--muted)}.conta-dados dd{margin:0;word-break:break-word}
+.conta-linha{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.conta-linha .campo{flex:1;min-width:220px;margin-bottom:0}
+.conta-nota{font-size:12px!important;margin:12px 0 0!important}
+.btn.perigo{background:#c8463e;color:#fff}
+@media (max-width:600px){.conta-dados{grid-template-columns:1fr;gap:2px}.conta-dados dd{margin-bottom:8px}.doc h1{font-size:32px}}

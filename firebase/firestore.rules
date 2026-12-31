@@ -4,7 +4,7 @@ rules_version = '2';
 // Cole tudo em: Firebase → Firestore Database → Regras → Publicar.
 //
 // Coleções:
-//   perfis/{uid}               nome e e-mail do aluno (o próprio aluno cria no cadastro)
+//   perfis/{uid}               nome, e-mail e aceite dos termos (o aluno cria no cadastro e corrige o nome)
 //   matriculas/{uid}__{curso}  quem tem acesso a qual curso (só o administrador grava)
 //   progresso/{uid}__{aula}    aulas concluídas (cada aluno grava só as próprias)
 //   admins/{uid}               quem é administrador (só você cria, pelo console)
@@ -16,19 +16,33 @@ service cloud.firestore {
 
     function logado() { return request.auth != null; }
     function verificado() { return logado() && request.auth.token.email_verified == true; }
+    function termoValido() {
+      return request.resource.data.aceite_termos is string
+        && request.resource.data.aceite_termos.size() <= 10
+        && request.resource.data.aceite_em == request.time;
+    }
     function admin() {
       return logado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     match /perfis/{uid} {
       allow read: if (logado() && request.auth.uid == uid) || admin();
+      // criação no cadastro: nome, e-mail e o aceite dos termos (versão e data)
       allow create: if logado() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'email', 'criado_em'])
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'criado_em', 'aceite_termos', 'aceite_em'])
         && request.resource.data.nome is string
         && request.resource.data.nome.size() <= 120
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.criado_em == request.time;
-      allow update, delete: if false;
+        && request.resource.data.criado_em == request.time
+        && (!('aceite_termos' in request.resource.data) || termoValido());
+      // "Minha conta": o aluno corrige o nome e registra o aceite de termos novos
+      allow update: if logado() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'aceite_termos', 'aceite_em'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 120
+        && (!('aceite_termos' in request.resource.data.diff(resource.data).affectedKeys()) || termoValido());
+      // exclusão só pelo servidor (/api/excluir-conta), junto com o resto dos dados
+      allow delete: if false;
     }
 
     match /admins/{uid} {

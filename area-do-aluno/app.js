@@ -5,6 +5,9 @@ import * as demo from "./demo-store.js";
 
 export const MODO_DEMO = !CONFIG.FIREBASE || !CONFIG.FIREBASE.apiKey;
 export const SENHA_MINIMA = 8;
+// Versão dos Termos de uso e da Política de privacidade aceita no cadastro.
+// Mude este número quando os textos mudarem: o aluno precisa aceitar de novo.
+export const TERMOS_VERSAO = "1.0";
 const local = demo.navegador;
 
 // As bibliotecas do Firebase ficam hospedadas no PRÓPRIO site (pasta vendor/),
@@ -105,10 +108,13 @@ async function garantirPerfil(user) {
   const ref = db.doc(`perfis/${user.uid}`);
   const atual = await ref.get().catch(() => null);
   if (atual && atual.exists) return;
+  const agora = f.firestore.FieldValue.serverTimestamp();
   await ref.set({
     nome: String(user.displayName || "").trim().slice(0, 120),
     email: user.email,
-    criado_em: f.firestore.FieldValue.serverTimestamp(),
+    criado_em: agora,
+    aceite_termos: TERMOS_VERSAO, // o botão do Google mostra o aviso de aceite
+    aceite_em: agora,
   }).catch(() => {});
 }
 
@@ -139,14 +145,16 @@ export async function concluirLoginGoogle() {
   return null;
 }
 
-export async function cadastrar(nome, email, senha) {
+export async function cadastrar(nome, email, senha, aceitou) {
+  if (!aceitou) throw new Error("Para criar a conta, marque que você leu e aceita os Termos de uso e a Política de privacidade.");
   validarSenha(senha);
   if (MODO_DEMO) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Digite um e-mail válido.");
     const id = demo.idDe(email);
     if (await demo.ler("alunos", id)) throw new Error("Este e-mail já tem cadastro. Use “Entrar”.");
     // a senha NÃO é guardada na demonstração
-    const aluno = { id, nome: nome || email.split("@")[0], email: email.trim().toLowerCase(), criado_em: new Date().toISOString() };
+    const agora = new Date().toISOString();
+    const aluno = { id, nome: nome || email.split("@")[0], email: email.trim().toLowerCase(), criado_em: agora, aceite_termos: TERMOS_VERSAO, aceite_em: agora };
     await demo.gravar("alunos", id, aluno);
     await demo.abrirSessao(aluno);
     return { precisaConfirmar: false };
@@ -159,8 +167,9 @@ export async function cadastrar(nome, email, senha) {
   try {
     await cred.user.updateProfile({ displayName: nomeLimpo });
     // perfil visível para o administrador (nome e e-mail apenas)
+    const agora = f.firestore.FieldValue.serverTimestamp();
     await db.doc(`perfis/${cred.user.uid}`).set({
-      nome: nomeLimpo, email: cred.user.email, criado_em: f.firestore.FieldValue.serverTimestamp(),
+      nome: nomeLimpo, email: cred.user.email, criado_em: agora, aceite_termos: TERMOS_VERSAO, aceite_em: agora,
     });
     await cred.user.sendEmailVerification(urlDeVolta());
   } finally {
@@ -280,6 +289,161 @@ export function guardarUltimaAula(slug, aulaId) {
   local.set("tsa_ultimo_acesso", { curso: slug, aula: aulaId, em: new Date().toISOString() });
 }
 export function ultimoAcesso() { return local.get("tsa_ultimo_acesso", null); }
+
+// ───────────────── Minha conta (direitos do titular — LGPD art. 18) ─────────────────
+const CHAVES_LOCAIS = (k) => k.startsWith("tsa_ultima_") || k === "tsa_ultimo_acesso";
+function dadosDoNavegador() {
+  const r = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CHAVES_LOCAIS(k)) r[k] = local.get(k, null); } } catch {}
+  return r;
+}
+function limparNavegador() {
+  try { Object.keys(dadosDoNavegador()).forEach((k) => local.del(k)); } catch {}
+  local.del("tsa_demo_prog");
+}
+
+// Dados da conta: { nome, email, criado_em, aceite_termos, aceite_em, metodo, ultimo_login }
+export async function meuPerfil() {
+  if (MODO_DEMO) {
+    const u = await demo.sessao();
+    const a = u ? await demo.ler("alunos", u.id) : null;
+    const base = a || { ...ALUNO_DEMO, criado_em: null, aceite_termos: null, aceite_em: null };
+    return { ...base, metodo: "senha", ultimo_login: new Date().toISOString() };
+  }
+  const { auth, db } = await fb();
+  const u = auth.currentUser;
+  const s = await db.doc(`perfis/${u.uid}`).get().catch(() => null);
+  const p = s && s.exists ? s.data() : {};
+  return {
+    nome: p.nome || u.displayName || "", email: u.email,
+    criado_em: paraData(p.criado_em)?.toISOString() || u.metadata.creationTime || null,
+    aceite_termos: p.aceite_termos || null, aceite_em: paraData(p.aceite_em)?.toISOString() || null,
+    metodo: u.providerData.some((x) => x.providerId === "google.com") ? "google" : "senha",
+    ultimo_login: u.metadata.lastSignInTime || null,
+  };
+}
+
+// Corrige o nome (direito de correção)
+export async function atualizarNome(nome) {
+  const limpo = String(nome || "").trim().slice(0, 120);
+  if (limpo.length < 2) throw new Error("Digite seu nome.");
+  if (MODO_DEMO) {
+    const u = await demo.sessao(); if (!u) return;
+    const a = await demo.ler("alunos", u.id); if (a) await demo.gravar("alunos", u.id, { ...a, nome: limpo });
+    await demo.abrirSessao({ ...u, nome: limpo });
+    return;
+  }
+  const { auth, db } = await fb();
+  try {
+    await auth.currentUser.updateProfile({ displayName: limpo });
+    await db.doc(`perfis/${auth.currentUser.uid}`).set({ nome: limpo }, { merge: true });
+  } catch (e) { throw new Error(traduzErro(e)); }
+}
+
+// Registra o aceite da versão atual dos termos (contas antigas ou termos atualizados)
+export async function aceitarTermos() {
+  if (MODO_DEMO) {
+    const u = await demo.sessao(); if (!u) return;
+    const a = await demo.ler("alunos", u.id);
+    if (a) await demo.gravar("alunos", u.id, { ...a, aceite_termos: TERMOS_VERSAO, aceite_em: new Date().toISOString() });
+    return;
+  }
+  const { f, auth, db } = await fb();
+  try {
+    await db.doc(`perfis/${auth.currentUser.uid}`).set(
+      { aceite_termos: TERMOS_VERSAO, aceite_em: f.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  } catch (e) { throw new Error(traduzErro(e)); }
+}
+
+// Cópia de todos os dados do aluno (direitos de acesso e portabilidade), em JSON
+export async function exportarMeusDados() {
+  const perfil = await meuPerfil();
+  let matriculas = [], progresso = [];
+  if (MODO_DEMO) {
+    const u = await demo.sessao();
+    if (u) {
+      matriculas = (await demo.listar("matriculas")).filter((m) => m.aluno === u.id).map((m) => ({ curso: m.curso, expira_em: m.expira_em || null, criado_em: m.criado_em || null }));
+      progresso = (await demo.listar("progresso")).filter((p) => p.aluno === u.id).map((p) => ({ aula: p.aula, concluida_em: p.concluida_em || null }));
+    }
+  } else {
+    const { auth, db } = await fb();
+    const uid = auth.currentUser.uid;
+    try {
+      const [mt, pg] = await Promise.all([
+        db.collection("matriculas").where("user_id", "==", uid).get(),
+        db.collection("progresso").where("user_id", "==", uid).get(),
+      ]);
+      matriculas = mt.docs.map((d) => d.data()).map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em)?.toISOString() || null, criado_em: paraData(m.criado_em)?.toISOString() || null }));
+      progresso = pg.docs.map((d) => d.data()).map((p) => ({ aula: p.aula, concluida_em: paraData(p.concluida_em)?.toISOString() || null }));
+    } catch (e) { throw new Error(traduzErro(e)); }
+  }
+  return {
+    gerado_em: new Date().toISOString(),
+    controlador: "TSA Materiais & Metalurgia — tsametalurgia.com.br",
+    perfil, matriculas, aulas_concluidas: progresso,
+    guardado_so_neste_navegador: dadosDoNavegador(),
+    observacoes: [
+      "A senha não aparece aqui: ela é guardada pelo Google Firebase de forma criptografada e nem a TSA tem acesso a ela.",
+      "O servidor também guarda o horário do seu login mais recente, usado para permitir uma sessão por vez.",
+    ],
+  };
+}
+
+// Confirma a identidade antes de excluir a conta (pede a senha ou o Google de novo)
+export async function confirmarIdentidade(senha) {
+  if (MODO_DEMO) return;
+  const { f, auth } = await fb();
+  const u = auth.currentUser;
+  try {
+    if (u.providerData.some((x) => x.providerId === "google.com")) {
+      const prov = new f.auth.GoogleAuthProvider();
+      prov.setCustomParameters({ prompt: "select_account", login_hint: u.email });
+      await u.reauthenticateWithPopup(prov);
+    } else {
+      if (!senha) throw Object.assign(new Error("Digite sua senha."), { code: "" });
+      await u.reauthenticateWithCredential(f.auth.EmailAuthProvider.credential(u.email, senha));
+    }
+  } catch (e) {
+    if (/user-mismatch/.test(e.code || "")) throw new Error("Escolha a mesma conta Google desta área do aluno.");
+    if (/popup-closed-by-user|cancelled-popup-request/.test(e.code || "")) throw new Error("A confirmação foi cancelada.");
+    throw new Error(e.code ? traduzErro(e) : e.message);
+  }
+}
+
+// Exclui a conta e todos os dados (direito de eliminação). Irreversível.
+export async function excluirMinhaConta() {
+  if (MODO_DEMO) {
+    const u = await demo.sessao();
+    if (u) {
+      for (const m of (await demo.listar("matriculas")).filter((m) => m.aluno === u.id)) await demo.apagar("matriculas", `${u.id}__${m.curso}`);
+      for (const p of (await demo.listar("progresso")).filter((p) => p.aluno === u.id)) await demo.apagar("progresso", `${u.id}__${p.aula}`);
+      await demo.apagar("alunos", u.id);
+    }
+    await demo.fecharSessao(); limparNavegador();
+    return;
+  }
+  const { auth } = await fb();
+  const token = await auth.currentUser.getIdToken(true);
+  let r;
+  try {
+    r = await fetch(CONFIG.EXCLUIR_API, {
+      method: "POST", credentials: "omit",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ confirmacao: "EXCLUIR" }),
+    });
+  } catch { throw new Error("Sem conexão com o servidor. Tente de novo."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || "Não foi possível excluir a conta agora. Fale com a TSA pelo canal de privacidade.");
+  limparNavegador();
+  await auth.signOut().catch(() => {});
+}
+
+// Envia o e-mail para trocar a senha (contas com senha)
+export async function trocarSenhaPorEmail() {
+  if (MODO_DEMO) return;
+  const { auth } = await fb();
+  await recuperarSenha(auth.currentUser.email);
+}
 
 // ───────────────── Administração ─────────────────
 // No site real, só quem tem um documento em "admins" no Firestore passa daqui — e,
