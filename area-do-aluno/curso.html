@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>Aula | Área do Aluno TSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="demo"></div>
+<header class="topo"><div class="topo-in">
+  <a class="marca" href="painel.html"><span class="mk">TSA</span><span><b>Área do Aluno</b><small>Materiais &amp; Metalurgia</small></span></a>
+  <nav>
+    <a href="painel.html">Meus cursos</a>
+    <div class="user-chip"><span class="avatar" id="avatar"></span><button class="btn-ghost" id="sair">Sair</button></div>
+  </nav>
+</div></header>
+
+<main class="assistir">
+  <div class="ass-topo">
+    <a class="voltar" href="painel.html" aria-label="Voltar para meus cursos" title="Meus cursos">←</a>
+    <div><div class="eyebrow" id="aula-modulo"></div><h1 id="aula-titulo"></h1></div>
+  </div>
+
+  <div class="ass-grade">
+    <section class="ass-principal">
+      <div class="player" id="player"><div id="tela"></div><div class="marca-dagua" id="marca" aria-hidden="true"></div><button class="btn-tela-cheia" id="tela-cheia" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button></div>
+
+      <div class="ass-acoes">
+        <button class="btn sec" id="btn-concluir"></button>
+        <div class="ass-nav">
+          <a class="btn sec" id="ant" href="#">← Anterior</a>
+          <a class="btn" id="prox" href="#">Próxima aula →</a>
+        </div>
+      </div>
+
+      <section class="ass-bloco">
+        <h2>Sobre esta aula</h2>
+        <p id="aula-resumo"></p>
+      </section>
+
+      <section class="ass-bloco" id="bloco-materiais" hidden>
+        <h2>Materiais complementares</h2>
+        <ul class="materiais" id="materiais"></ul>
+        <div id="msg-material" class="msg" role="status"></div>
+      </section>
+    </section>
+
+    <aside class="ass-lateral">
+      <div class="lat-cab">
+        <div>
+          <h2 id="curso-titulo"></h2>
+          <p id="prog-txt"></p>
+        </div>
+        <div class="lat-dir">
+          <svg class="anel" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="anel" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg>
+          <span class="anel-pct" id="prog-pct"></span>
+          <div class="lat-setas">
+            <button type="button" id="seta-ant" aria-label="Aula anterior">‹</button>
+            <button type="button" id="seta-prox" aria-label="Próxima aula">›</button>
+          </div>
+        </div>
+      </div>
+      <nav class="lista" id="lista" aria-label="Aulas do curso"></nav>
+    </aside>
+  </div>
+</main>
+
+<script type="module" src="pagina-curso.js"></script>
+</body>
+</html>

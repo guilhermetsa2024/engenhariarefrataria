@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>Administração | Área do Aluno TSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="demo"></div>
+<header class="topo"><div class="topo-in">
+  <a class="marca" href="admin.html"><span class="mk">TSA</span><span><b>Administração</b><small>Área do aluno</small></span></a>
+  <nav>
+    <a href="painel.html">Ver como aluno</a>
+    <button class="btn-ghost" id="sair">Sair</button>
+  </nav>
+</div></header>
+
+<main class="wrap" id="conteudo">
+  <section class="painel-hero">
+    <div class="eyebrow">Painel do administrador</div>
+    <h1>Alunos e acessos</h1>
+    <p>Veja quem se cadastrou, libere ou retire cursos e acompanhe o progresso de cada aluno.</p>
+  </section>
+
+  <section class="adm-numeros" id="numeros"></section>
+
+  <section class="adm-barra">
+    <div class="campo adm-busca"><label for="busca">Buscar aluno</label><input id="busca" type="search" placeholder="Nome ou e-mail" autocomplete="off"/></div>
+    <div class="campo adm-prazo"><label for="prazo">Prazo ao liberar um curso</label>
+      <select id="prazo">
+        <option value="">Sem prazo</option>
+        <option value="3">3 meses</option>
+        <option value="6">6 meses</option>
+        <option value="12">12 meses</option>
+      </select>
+    </div>
+  </section>
+
+  <div id="msg" class="msg" role="status"></div>
+  <section id="lista-alunos" class="adm-lista"></section>
+  <p class="adm-nota">Senhas nunca aparecem aqui: o sistema guarda apenas uma versão criptografada, que nem o administrador consegue ler.</p>
+</main>
+
+<section class="wrap" id="negado" hidden>
+  <div class="painel-hero"><h1>Acesso restrito</h1><p>Esta página é só para administradores da TSA.</p><p style="margin-top:16px"><a class="btn" href="painel.html">Ir para meus cursos</a></p></div>
+</section>
+
+<script type="module" src="pagina-admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>Área do Aluno | TSA Materiais &amp; Metalurgia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="demo"></div>
+<main class="login-page">
+  <section class="login-arte">
+    <a class="marca" href="../index.html"><span class="mk">TSA</span><span><b>Materiais &amp; Metalurgia</b><small>Área do aluno</small></span></a>
+    <div>
+      <div class="eyebrow">TSA Educação / Plataforma de cursos</div>
+      <h1 style="margin-top:14px">Conhecimento técnico, <span>no seu ritmo.</span></h1>
+      <p>Acesse suas aulas em vídeo, acompanhe o progresso e retome de onde parou — no computador ou no celular.</p>
+      <ul class="login-lista">
+        <li>Aulas gravadas por especialistas da indústria</li>
+        <li>Progresso salvo automaticamente por aula</li>
+        <li>Acesso liberado aos cursos em que você está matriculado</li>
+      </ul>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--muted);letter-spacing:.14em">ENGENHARIA • EDUCAÇÃO • TECNOLOGIA</div>
+  </section>
+
+  <section class="login-form-wrap">
+    <div class="cartao">
+      <div class="abas" role="tablist">
+        <button role="tab" data-aba="entrar" aria-selected="true">Entrar</button>
+        <button role="tab" data-aba="cadastro" aria-selected="false">Criar conta</button>
+      </div>
+
+      <div id="msg" class="msg" role="alert"></div>
+
+      <!-- Entrar -->
+      <form id="f-entrar" data-painel="entrar">
+        <h2>Bem-vindo de volta</h2>
+        <p class="sub">Entre com o e-mail cadastrado.</p>
+        <div class="campo"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required/></div>
+        <div class="campo"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required/></div>
+        <div class="linha-acoes"><button type="button" class="link" data-ir="recuperar">Esqueci a senha</button></div>
+        <button class="btn" type="submit">Entrar <span>→</span></button>
+      </form>
+
+      <!-- Cadastro -->
+      <form id="f-cadastro" data-painel="cadastro" hidden>
+        <h2>Criar sua conta</h2>
+        <p class="sub">Depois do cadastro, a TSA libera os cursos contratados.</p>
+        <div class="campo"><label for="c-nome">Nome completo</label><input id="c-nome" autocomplete="name" required/></div>
+        <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" required/></div>
+        <div class="campo"><label for="c-senha">Senha (mín. 8 caracteres, com letras e números)</label><input id="c-senha" type="password" minlength="8" autocomplete="new-password" required/></div>
+        <button class="btn" type="submit">Criar conta <span>→</span></button>
+      </form>
+
+      <!-- Recuperar -->
+      <form id="f-recuperar" data-painel="recuperar" hidden>
+        <h2>Recuperar senha</h2>
+        <p class="sub">Enviaremos um link para você criar uma nova senha.</p>
+        <div class="campo"><label for="r-email">E-mail</label><input id="r-email" type="email" autocomplete="email" required/></div>
+        <button class="btn" type="submit">Enviar link</button>
+        <div style="text-align:center;margin-top:14px"><button type="button" class="link" data-ir="entrar">Voltar para o login</button></div>
+      </form>
+
+      <!-- Nova senha (chega pelo link do e-mail) -->
+      <form id="f-nova" data-painel="nova" hidden>
+        <h2>Nova senha</h2>
+        <p class="sub">Escolha uma nova senha para sua conta.</p>
+        <div class="campo"><label for="n-senha">Nova senha (mín. 8, letras e números)</label><input id="n-senha" type="password" minlength="8" autocomplete="new-password" required/></div>
+        <button class="btn" type="submit">Salvar e entrar</button>
+      </form>
+
+      <a class="voltar-site" href="../index.html">← Voltar ao site da TSA</a>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="pagina-login.js"></script>
+</body>
+</html>
