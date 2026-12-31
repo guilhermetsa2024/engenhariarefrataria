@@ -89,3 +89,26 @@ export async function verificarAluno(req, curso) {
 
   return { uid, fb };
 }
+
+// Devolve { uid, fb } se quem pede é administrador (documento em admins/{uid}), ou uma Response de erro.
+export async function verificarAdmin(req) {
+  const fb = firebaseAdmin();
+  if (!fb) return resposta(500, { erro: "Servidor ainda não configurado." });
+  if (req.method !== "GET") return resposta(405, { erro: "Método não permitido." });
+  const origem = req.headers.get("origin");
+  const { SITE_ORIGIN } = process.env;
+  if (SITE_ORIGIN && origem && origem !== SITE_ORIGIN) return resposta(403, { erro: "Origem não permitida." });
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return resposta(401, { erro: "Entre novamente." });
+  let dados;
+  try { dados = await fb.auth.verifyIdToken(token, true); }
+  catch { return resposta(401, { erro: "Sessão expirada. Entre novamente." }); }
+  const adm = await fb.db.doc(`admins/${dados.uid}`).get();
+  if (!adm.exists) return resposta(403, { erro: "Apenas administradores." });
+  return { uid: dados.uid, fb };
+}
+
+// Mês atual no formato AAAA-MM (fuso de Brasília), usado para somar os downloads do mês
+export function mesAtual() {
+  return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 7);
+}

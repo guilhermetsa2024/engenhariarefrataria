@@ -342,6 +342,31 @@ export async function linkDoMaterial(cursoSlug, arquivo) {
   return chamarServidor(`${CONFIG.MATERIAL_API}?curso=${encodeURIComponent(cursoSlug)}&arquivo=${encodeURIComponent(arquivo)}`, "Não foi possível baixar o material.");
 }
 
+// Uso dos materiais (PDFs) em relação à faixa gratuita do Firebase — só administradores
+export async function usoMateriais() {
+  const GB = 1024 ** 3;
+  if (MODO_DEMO) {
+    // números de EXEMPLO, só para mostrar como o aviso aparece
+    return {
+      exemplo: true, ativo: true, mes: new Date().toISOString().slice(0, 7),
+      armazenado: 0.42 * GB, qtd_arquivos: 18,
+      maiores_arquivos: [{ arquivo: "engenharia-refratarios/apostila-modulo-3.pdf", bytes: 0.09 * GB }],
+      baixado_mes: 76 * GB, downloads_mes: 4100,
+      mais_baixados: [
+        { arquivo: "engenharia-refratarios/apostila-modulo-1.pdf", bytes: 31 * GB, downloads: 1250 },
+        { arquivo: "engenharia-refratarios/apostila-modulo-3.pdf", bytes: 22 * GB, downloads: 260 },
+      ],
+      limites: { armazenado: 5 * GB, baixado_mes: 100 * GB },
+    };
+  }
+  const { auth } = await fb();
+  const token = auth.currentUser ? await auth.currentUser.getIdToken() : "";
+  const r = await fetch(CONFIG.USO_API, { headers: { Authorization: `Bearer ${token}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || "Não foi possível ler o uso dos materiais.");
+  return j;
+}
+
 // ───────────────── utilidades de interface ─────────────────
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

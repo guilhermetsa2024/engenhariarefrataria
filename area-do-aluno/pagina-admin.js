@@ -1,4 +1,4 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, usoMateriais, esc } from "./app.js";
 import { CATALOGO, aulasDoCurso } from "./catalogo.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
@@ -105,3 +105,76 @@ document.getElementById("lista-alunos").addEventListener("click", async (e) => {
 });
 
 carregar();
+
+// ── Aviso de custos dos materiais (PDFs) ──
+const fmtGB = (b) => {
+  const gb = b / 1024 ** 3;
+  return gb >= 1 ? `${gb.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB` : `${Math.round(b / 1024 ** 2).toLocaleString("pt-BR")} MB`;
+};
+const nomeArq = (a) => String(a || "").split("/").pop();
+
+function nivel(pct) {
+  if (pct >= 100) return { cls: "estourou", txt: "Já está sendo cobrado" };
+  if (pct >= 90) return { cls: "alto", txt: "Muito perto de começar a cobrar" };
+  if (pct >= 70) return { cls: "medio", txt: "Chegando perto do limite grátis" };
+  return { cls: "ok", txt: "Dentro da faixa gratuita — sem custo" };
+}
+
+function barraUso(titulo, usado, limite, legenda) {
+  const pct = Math.round((usado / limite) * 100);
+  const n = nivel(pct);
+  return `<div class="custo-item ${n.cls}">
+    <div class="custo-top"><b>${esc(titulo)}</b><span>${esc(fmtGB(usado))} de ${esc(fmtGB(limite))} grátis · ${pct}%</span></div>
+    <div class="custo-barra"><i style="width:${Math.min(pct, 100)}%"></i></div>
+    <small>${esc(legenda)}</small>
+  </div>`;
+}
+
+async function carregarCustos() {
+  const el = document.getElementById("custos");
+  let u;
+  try { u = await usoMateriais(); }
+  catch (e) { el.innerHTML = `<div class="custo-card"><h2>Custos dos materiais (PDFs)</h2><p class="custo-motivo">${esc(e.message)}</p></div>`; return; }
+
+  if (!u.ativo) {
+    el.innerHTML = `<div class="custo-card ok"><div class="custo-cab"><h2>Custos dos materiais (PDFs)</h2><span class="custo-selo ok">Sem custo</span></div>
+      <p class="custo-motivo">Os materiais em PDF ainda não foram ativados (plano gratuito do Firebase). Quando você ativar o plano Blaze, este quadro passa a mostrar o uso e avisa antes de qualquer cobrança.
+      Faixa grátis: ${esc(fmtGB(u.limites.armazenado))} guardados e ${esc(fmtGB(u.limites.baixado_mes))} baixados por mês.</p></div>`;
+    return;
+  }
+
+  const pctArm = (u.armazenado / u.limites.armazenado) * 100;
+  const pctDown = (u.baixado_mes / u.limites.baixado_mes) * 100;
+  const pior = Math.max(pctArm, pctDown);
+  const n = nivel(Math.round(pior));
+
+  // Motivo: o que está puxando o uso para cima
+  const motivos = [];
+  if (pctDown >= 70) {
+    const top = (u.mais_baixados || []).map((a) => `“${nomeArq(a.arquivo)}” (${a.downloads} downloads, ${fmtGB(a.bytes)})`).join(", ");
+    motivos.push(`os downloads deste mês já somam ${fmtGB(u.baixado_mes)} de ${fmtGB(u.limites.baixado_mes)} grátis (${u.downloads_mes} downloads).` +
+      (top ? ` O que mais pesou: ${top}.` : "") +
+      " Acima do limite, o Google cobra por GB baixado. Para reduzir: comprima os PDFs (principalmente os com muitas fotos) ou divida apostilas grandes por módulo.");
+  }
+  if (pctArm >= 70) {
+    const maiores = (u.maiores_arquivos || []).map((a) => `“${nomeArq(a.arquivo)}” (${fmtGB(a.bytes)})`).join(", ");
+    motivos.push(`os arquivos guardados somam ${fmtGB(u.armazenado)} de ${fmtGB(u.limites.armazenado)} grátis (${u.qtd_arquivos} arquivos).` +
+      (maiores ? ` Os maiores: ${maiores}.` : "") +
+      " Para reduzir: apague versões antigas e comprima os PDFs. Vídeos nunca devem ficar aqui (eles vão no Bunny).");
+  }
+  const motivo = motivos.length
+    ? `<p class="custo-motivo"><b>Motivo:</b> ${esc(motivos.join(" Além disso, "))}</p>`
+    : `<p class="custo-motivo">Tudo dentro da faixa gratuita. O aviso aparece aqui quando qualquer item passar de 70%.</p>`;
+
+  el.innerHTML = `<div class="custo-card ${n.cls}">
+    <div class="custo-cab"><h2>Custos dos materiais (PDFs)</h2><span class="custo-selo ${n.cls}">${esc(n.txt)}</span></div>
+    ${u.exemplo ? `<p class="custo-exemplo">Números de exemplo, só para mostrar como o aviso aparece.</p>` : ""}
+    <div class="custo-grade">
+      ${barraUso("Downloads neste mês", u.baixado_mes, u.limites.baixado_mes, `Zera todo mês · ${u.downloads_mes} downloads em ${u.mes}`)}
+      ${barraUso("Arquivos guardados", u.armazenado, u.limites.armazenado, `${u.qtd_arquivos} arquivos no Firebase Storage`)}
+    </div>
+    ${motivo}
+    <p class="custo-nota">Estimativa feita pelo site (cada link de download gerado conta como um download completo). O valor oficial fica no faturamento do Google Cloud — mantenha lá um alerta de orçamento.</p>
+  </div>`;
+}
+carregarCustos();

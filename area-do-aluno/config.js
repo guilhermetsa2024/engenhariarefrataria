@@ -27,6 +27,7 @@ export const CONFIG = {
   // Endereços das funções que liberam vídeos e materiais (não precisa mudar)
   VIDEO_API: "/api/video-url",
   MATERIAL_API: "/api/material-url",
+  USO_API: "/api/uso-materiais",
 
   // Só para testes locais com o simulador do Firebase. Deixe vazio.
   EMULADOR_AUTH: "",

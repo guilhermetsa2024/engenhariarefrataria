@@ -233,3 +233,26 @@ button{font:inherit;cursor:pointer}
 .btn-google:disabled{opacity:.6;cursor:wait}
 .ou{display:flex;align-items:center;gap:12px;margin:18px 0 20px;color:var(--muted);font-size:12.5px}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ── aviso de custos dos materiais ── */
+.adm-custos{margin-bottom:22px}
+.custo-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;border-left:4px solid var(--ok)}
+.custo-card.medio{border-left-color:#e0a526}.custo-card.alto,.custo-card.estourou{border-left-color:var(--erro)}
+.custo-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.custo-cab h2{font-size:17px;font-weight:700}
+.custo-selo{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:20px}
+.custo-selo.ok{background:rgba(63,178,127,.15);color:#7fe0b3}
+.custo-selo.medio{background:rgba(224,165,38,.16);color:#f3c661}
+.custo-selo.alto,.custo-selo.estourou{background:rgba(229,84,75,.16);color:#ffa39c}
+.custo-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:12px}
+.custo-item{display:grid;gap:6px}
+.custo-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.custo-top span{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.custo-barra{height:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.custo-barra i{display:block;height:100%;background:var(--ok);border-radius:8px}
+.custo-item.medio .custo-barra i{background:#e0a526}.custo-item.alto .custo-barra i,.custo-item.estourou .custo-barra i{background:var(--erro)}
+.custo-item small{color:var(--muted);font-size:12.5px}
+.custo-motivo{font-size:14.5px;color:#d6d0c7;line-height:1.55;max-width:90ch}
+.custo-motivo b{color:var(--ink)}
+.custo-nota,.custo-exemplo{color:var(--muted);font-size:12.5px;margin-top:8px}
+.custo-exemplo{margin:-4px 0 12px}

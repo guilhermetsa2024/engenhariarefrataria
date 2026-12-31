@@ -14,6 +14,7 @@ area-do-aluno/
   vendor/                        → bibliotecas do Firebase hospedadas no próprio site
 netlify/functions/video-url.mjs     → libera vídeo só para aluno matriculado
 netlify/functions/material-url.mjs  → libera PDFs/slides só para aluno matriculado
+netlify/functions/uso-materiais.mjs → uso dos PDFs x faixa gratuita (aviso de custos do admin)
 netlify/lib/acesso.mjs              → verificação comum (login, e-mail, sessão, matrícula)
 firebase/firestore.rules            → regras de segurança do banco
 firebase/storage.rules              → regras dos arquivos (bloqueia acesso direto)
@@ -59,6 +60,10 @@ O Storage do Firebase exige o plano **Blaze** (cartão cadastrado, mas com faixa
    ```js
    materiais: [{ nome: "Apostila — Módulo 1", arquivo: "engenharia-refratarios/apostila-modulo-1.pdf" }]
    ```
+
+**Aviso de custos:** a página de Administração mostra o quadro "Custos dos materiais (PDFs)",
+com o quanto já foi usado da faixa gratuita (downloads do mês e arquivos guardados). Ele fica
+amarelo a partir de 70%, vermelho a partir de 90% e explica o motivo (quais arquivos mais pesaram).
 
 ## Passo 3 — Conta de serviço (chave do servidor) e Netlify
 
