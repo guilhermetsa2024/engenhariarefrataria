@@ -1,168 +1,155 @@
-# Área do Aluno TSA — como colocar no ar
+# Área do Aluno TSA — como colocar no ar (Firebase + Bunny + Netlify)
 
-## O que foi adicionado ao repositório
+## O que tem no repositório
 
 ```
 area-do-aluno/
-  index.html      → login, criar conta, esqueci a senha, nova senha
-  pagina-*.js     → código de cada página (separado do HTML, por segurança)
-  vendor/         → biblioteca de login hospedada no próprio site
-  painel.html     → "Meus cursos" com progresso
-  curso.html      → player + lista de módulos/aulas + marcar concluída
-  catalogo.js     → SEUS CURSOS (títulos, módulos, aulas) — edite aqui
-  config.js       → chaves públicas do Supabase
-  app.js, style.css
-netlify/functions/video-url.mjs  → libera vídeo só para aluno matriculado
-netlify/functions/material-url.mjs → libera os materiais (PDF etc.) só para matriculados
-_headers                         → cabeçalhos de segurança do Netlify
-supabase/schema.sql              → tabelas e regras de segurança
-index.html (home)                → novo link "Área do aluno" no menu
+  index.html, pagina-login.js    → entrar, criar conta, esqueci a senha
+  painel.html, pagina-painel.js  → "Meus cursos" com progresso
+  curso.html, pagina-curso.js    → aula: player protegido, módulos, resumo, materiais
+  admin.html, pagina-admin.js    → administração: alunos, liberar cursos, progresso
+  catalogo.js                    → SEUS CURSOS (módulos, aulas, resumos, materiais) — edite aqui
+  config.js                      → configuração pública do Firebase
+  app.js, demo-store.js, style.css
+  vendor/                        → bibliotecas do Firebase hospedadas no próprio site
+netlify/functions/video-url.mjs     → libera vídeo só para aluno matriculado
+netlify/functions/material-url.mjs  → libera PDFs/slides só para aluno matriculado
+netlify/lib/acesso.mjs              → verificação comum (login, e-mail, sessão, matrícula)
+firebase/firestore.rules            → regras de segurança do banco
+firebase/storage.rules              → regras dos arquivos (bloqueia acesso direto)
+package.json, netlify.toml, _headers
+index.html (home)                   → link "Área do aluno" no menu
 ```
 
-**Sem configurar nada, a área já funciona em modo demonstração:** pode fazer
-o deploy e navegar por `seusite/area-do-aluno/`. Qualquer e-mail/senha entra.
+Sem configurar nada, a área roda em **modo demonstração** (cadastros só no navegador,
+nenhuma senha guardada).
 
 ---
 
-## Passo 1 — Supabase (login e banco) · plano gratuito
+## Passo 1 — Criar o projeto no Firebase
 
-1. Crie uma conta em supabase.com → **New project** (região: São Paulo).
-2. **SQL Editor → New query** → cole todo o `supabase/schema.sql` → **Run**.
-3. **Authentication → URL Configuration**
-   - Site URL: `https://www.tsametalurgia.com.br`
-   - Redirect URLs: `https://www.tsametalurgia.com.br/area-do-aluno/*`
-4. (Opcional) **Authentication → Email Templates**: traduza os e-mails para português.
-5. **Project Settings → API**: copie **Project URL** e **anon public key** para
-   `area-do-aluno/config.js`. Guarde a **service_role key** para o passo 3 — ela é secreta.
+1. Acesse console.firebase.google.com com sua conta Google → **Adicionar projeto**
+   → nome `tsa-area-do-aluno`. O Google Analytics pode ficar desligado.
+2. **Authentication → Vamos começar → E-mail/senha → Ativar** (deixe "link de e-mail" desligado).
+3. **Authentication → Configurações → Domínios autorizados**: adicione
+   `www.tsametalurgia.com.br`, `tsametalurgia.com.br` e, para os testes,
+   `deploy-preview-1--engenhariarefrataria.netlify.app`.
+4. **Authentication → Modelos**: em "Verificação de endereço de e-mail" e
+   "Redefinição de senha", mude o idioma para português.
+5. **Firestore Database → Criar banco de dados** → modo de produção →
+   local `southamerica-east1 (São Paulo)`.
+6. **Firestore → Regras**: apague tudo, cole o conteúdo de `firebase/firestore.rules` → **Publicar**.
+7. **Configurações do projeto (engrenagem) → Geral → Seus apps → ícone `</>` (Web)**
+   → apelido "Site TSA" → **Registrar**. Copie os valores do `firebaseConfig`
+   (apiKey, authDomain, projectId, storageBucket, appId) para `area-do-aluno/config.js`.
 
-## Passo 2 — Bunny Stream (hospedagem dos vídeos)
+## Passo 2 — Materiais (PDF, slides) — opcional no início
 
-1. Conta em bunny.net → **Stream → Add Video Library**.
-2. Suba os vídeos. Cada vídeo tem um **Video ID (GUID)**.
-3. Na biblioteca → **Security**:
-   - ligue **Embed view token authentication**;
-   - em **Allowed referrers**, coloque `tsametalurgia.com.br`;
-   - copie a **Token Authentication Key**.
-4. Anote o **Library ID** (aparece em API / URL da biblioteca).
-5. No Supabase, cadastre cada aula → vídeo (Table Editor → `aulas_video`, ou SQL):
-   ```sql
-   insert into aulas_video (aula_id, curso_slug, bunny_video_id) values
-     ('er-01', 'engenharia-refratarios', 'GUID-do-video');
-   ```
-   O `aula_id` tem que ser igual ao `id` da aula em `catalogo.js`.
+O Storage do Firebase exige o plano **Blaze** (cartão cadastrado, mas com faixa gratuita:
+5 GB guardados e 100 GB baixados por mês sem custo). Pode deixar para depois.
 
-## Passo 2b — Materiais complementares (PDF, slides, planilhas)
-
-1. Supabase → **Storage → New bucket** → nome `materiais`, **Public: desligado**.
-2. Dentro dele, crie uma pasta por curso com o mesmo nome do `slug`
-   (ex.: `engenharia-refratarios`) e suba os arquivos.
-3. Em `catalogo.js`, em cada aula, liste os arquivos:
+1. **Uso e faturamento → Detalhes e configurações → Mudar plano → Blaze**.
+   Recomendado: em Google Cloud → Faturamento → **Orçamentos e alertas**, crie um
+   alerta de R$ 10 para ser avisado de qualquer cobrança.
+2. **Storage → Vamos começar** (local São Paulo) → **Regras**: cole `firebase/storage.rules` → Publicar.
+3. Crie uma pasta por curso com o mesmo nome do `slug` (ex.: `engenharia-refratarios`)
+   e suba os arquivos. Liste-os em `catalogo.js`:
    ```js
    materiais: [{ nome: "Apostila — Módulo 1", arquivo: "engenharia-refratarios/apostila-modulo-1.pdf" }]
    ```
-O botão de download pede à função `/api/material-url` um link que vale 5 minutos,
-gerado só para aluno logado e matriculado naquele curso.
 
-## Passo 3 — Netlify (variáveis secretas)
+## Passo 3 — Conta de serviço (chave do servidor) e Netlify
 
-**Site configuration → Environment variables → Add variable:**
+1. **Configurações do projeto → Contas de serviço → Gerar nova chave privada**.
+   Baixa um arquivo `.json`. **Ele é secreto**: nunca suba no GitHub nem mande para ninguém.
+2. No Netlify: **Site configuration → Environment variables → Add variable**:
 
-| Nome | Valor |
+| Nome | Valor (do arquivo .json ou do console) |
 |---|---|
-| `SUPABASE_URL` | Project URL do Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (secreta) |
+| `FIREBASE_PROJECT_ID` | `project_id` |
+| `FIREBASE_CLIENT_EMAIL` | `client_email` |
+| `FIREBASE_PRIVATE_KEY` | `private_key` (o texto inteiro, de `-----BEGIN` a `END PRIVATE KEY-----\n`) |
+| `FIREBASE_STORAGE_BUCKET` | o `storageBucket` do config (se usar materiais) |
 | `BUNNY_LIBRARY_ID` | Library ID do Bunny |
 | `BUNNY_TOKEN_KEY` | Token Authentication Key do Bunny |
 | `SITE_ORIGIN` | `https://www.tsametalurgia.com.br` |
 
-Depois, faça um novo deploy (ou um commit qualquer no GitHub).
+3. Depois de salvar o arquivo `.json` num lugar seguro (ou apagá-lo), faça um novo deploy.
 
-## Passo 4 — Tornar-se administrador e liberar cursos
+## Passo 4 — Bunny Stream (vídeos)
 
-1. Crie sua própria conta em `/area-do-aluno/` (como se fosse um aluno).
-2. No Supabase → **SQL Editor**, rode uma única vez, com o seu e-mail:
-   ```sql
-   insert into admins (user_id)
-   select id from auth.users where lower(email) = lower('seu@email.com.br');
-   ```
-3. Entre no site: aparece o link **Administração** no topo do painel
-   (endereço direto: `/area-do-aluno/admin.html`).
-4. Lá você vê todos os alunos (nome, e-mail, data de cadastro), libera ou retira
-   cada curso com um clique (escolhendo o prazo: sem prazo, 3, 6 ou 12 meses) e
-   acompanha o progresso de cada um.
+1. bunny.net → **Stream → Add Video Library** → suba as aulas (MP4, 1080p).
+2. Na biblioteca → **Security** (veja o checklist abaixo) e copie a **Token Authentication Key**
+   e o **Library ID** para o Netlify.
+3. Para cada aula, crie no **Firestore** um documento na coleção `aulas_video`:
+   - ID do documento: o `id` da aula em `catalogo.js` (ex.: `er-01`)
+   - campos: `curso` (texto, ex.: `engenharia-refratarios`) e `bunny_video_id` (texto, o GUID do vídeo)
 
-Quem não está na tabela `admins` vê "Acesso restrito" — e, mesmo que mexa no
-código da página, o banco recusa os dados.
+## Passo 5 — Tornar-se administrador e liberar cursos
 
-## Segurança — checklist obrigatório antes de abrir para alunos
+1. Crie sua conta em `/area-do-aluno/` como qualquer aluno e confirme o e-mail.
+2. Firebase → **Authentication → Usuários**: copie o **UID do usuário** da sua conta.
+3. **Firestore → Iniciar coleção** → ID da coleção `admins` → ID do documento: **o seu UID**
+   → um campo qualquer (ex.: `nome` = `Guilherme`) → Salvar.
+4. Entre no site: aparece **Administração** no topo do painel
+   (endereço direto: `/area-do-aluno/admin.html`). Lá você libera ou retira cursos com
+   um clique, escolhe o prazo (sem prazo, 3, 6 ou 12 meses) e acompanha o progresso.
 
-O código já vem blindado (ver "O que o código já faz"). Estas configurações
-são feitas nos painéis e são o que fecha as portas restantes.
+Quem não está em `admins` vê "Acesso restrito" — e, mesmo que mexa na página, o banco recusa.
 
-### Suas contas (o ponto mais atacado)
-- [ ] **Verificação em duas etapas (2FA)** no GitHub, Netlify, Supabase, Bunny e no
-      e-mail usado neles. Quem invade uma dessas contas leva tudo; sem 2FA, só a senha protege.
-- [ ] Senhas diferentes em cada serviço (use um gerenciador de senhas).
-- [ ] A `service_role key` e a `BUNNY_TOKEN_KEY` **só** nas variáveis do Netlify —
-      nunca em arquivo do repositório (ele é público).
+---
+
+## Segurança — checklist antes de abrir para alunos
+
+### Suas contas
+- [ ] **Verificação em duas etapas** na conta Google (Firebase), GitHub, Netlify, Bunny e e-mail.
+- [ ] O arquivo `.json` da conta de serviço guardado em local seguro (ou apagado) — nunca no repositório.
+
+### Firebase
+- [ ] Regras do Firestore e do Storage publicadas (arquivos da pasta `firebase/`).
+- [ ] Só os domínios do site em **Domínios autorizados**. Depois do lançamento, remova o de prévia.
+- [ ] (Recomendado) **Authentication → Configurações → Política de senha**: mínimo 8, com letras e números.
+- [ ] (Recomendado, com o cadastro aberto ao público) **App Check** com reCAPTCHA, contra robôs.
 
 ### Bunny Stream → biblioteca → Security
 - [ ] **Embed view token authentication**: ligado.
-- [ ] **CDN token authentication** (proteção dos pedaços do vídeo): ligado.
-- [ ] **Allowed referrers**: só `tsametalurgia.com.br`.
+- [ ] **CDN token authentication**: ligado.
+- [ ] **Allowed referrers**: só `tsametalurgia.com.br` (e o endereço de prévia durante os testes).
 - [ ] **Block direct URL file access**: ligado.
-- [ ] **MP4 fallback / Allow download**: **desligado** (não gerar arquivos MP4 baixáveis).
-- [ ] **MediaCage Basic DRM**: ligado (gratuito; bloqueia a maioria dos baixadores).
-- [ ] *(Opcional, pago)* **MediaCage Enterprise DRM**: bloqueia gravação de tela e
-      print em boa parte dos navegadores e celulares. Ativado pelo suporte do Bunny.
-
-### Supabase → Authentication
-- [ ] **Confirm email**: ligado.
-- [ ] **Minimum password length**: 8, exigindo letras e números.
-- [ ] **Leaked password protection** (recusa senhas que já vazaram na internet): ligado,
-      se disponível no seu plano.
-- [ ] **Bot and abuse protection → CAPTCHA** (Cloudflare Turnstile): recomendado quando
-      abrir o cadastro ao público.
-- [ ] **Rate limits**: manter os padrões (limitam tentativas de senha e envio de e-mails).
-- [ ] Nunca desligue o RLS das tabelas.
-
-### Netlify → Environment variables
-- [ ] Adicione também `SITE_ORIGIN` = `https://www.tsametalurgia.com.br`
-      (a função de vídeo recusa chamadas de outros sites).
+- [ ] **MP4 fallback / Allow download**: desligado.
+- [ ] **MediaCage Basic DRM**: ligado (gratuito).
+- [ ] *(Opcional, pago)* **MediaCage Enterprise DRM**: bloqueia gravação de tela em boa parte dos aparelhos.
 
 ## O que o código já faz
 
 | Ameaça | Proteção |
 |---|---|
-| Ver o vídeo sem pagar | O ID do vídeo nunca está na página; o servidor só gera o link após conferir sessão + matrícula + prazo. |
-| Compartilhar a senha | **Uma sessão por conta**: o login mais recente derruba o anterior; o vídeo para no outro aparelho. |
+| Ver o vídeo sem pagar | O ID do vídeo nunca está na página; o servidor só gera o link após conferir login, e-mail confirmado, matrícula e prazo. |
+| Conta falsa / e-mail de outra pessoa | Só entra quem confirma o e-mail pelo link. |
+| Compartilhar a senha | **Uma sessão por conta**: o login mais recente derruba o anterior (o vídeo para no outro aparelho). |
 | Repassar o link do vídeo | Link assinado, vale 2 horas e só toca no seu domínio. |
-| Baixar o vídeo | Links temporários + MediaCage DRM + bloqueio de MP4 (configuração do Bunny acima). |
-| Gravar a tela | Marca d'água com o **e-mail do aluno e a data**, mudando de lugar, inclusive em tela cheia; vídeo vazado identifica quem vazou. Bloqueio real só com DRM Enterprise. |
-| Roubar dados de outros alunos | Regras RLS no banco: cada aluno só lê os próprios dados; matrículas e vídeos só pelo servidor. |
-| Injetar código na página (XSS) / sites falsos embutindo a área | Política de segurança (CSP) só permite scripts do próprio site; a área não pode ser aberta dentro de outro site. |
-| Biblioteca de terceiros adulterada | Biblioteca de login hospedada no próprio site, com verificação de integridade. |
-| Força bruta / robôs | Limite de 30 pedidos/min por IP na função de vídeo + limites do Supabase. |
-| Senhas fracas | Mínimo de 8 caracteres com letras e números (e bloqueio de senhas vazadas no Supabase). |
+| Baixar o vídeo | Links temporários + MediaCage DRM + bloqueio de MP4. |
+| Gravar a tela | Marca d'água com **e-mail do aluno e data**, mudando de lugar, inclusive em tela cheia. Bloqueio real só com DRM Enterprise. |
+| Roubar dados de outros alunos | Regras do Firestore: cada aluno lê só os próprios dados; matrículas só o admin grava; vídeos e sessões só o servidor lê. |
+| Baixar PDFs sem matrícula | Storage fechado; download só por link de 5 minutos gerado para matriculados. |
+| Injetar código / embutir a área em outro site | Política de segurança (CSP) e bloqueio de iframe. |
+| Biblioteca adulterada | Firebase hospedado no próprio site, com verificação de integridade. |
+| Força bruta / robôs | Limite de 30 pedidos/min por IP nas funções + proteções do Firebase Auth. |
+| Senhas | Guardadas pelo Google de forma criptografada; nem o administrador vê. |
 
-**Limite honesto:** nenhuma tecnologia impede alguém de filmar a tela com outro
-celular. O que se faz — e foi feito — é tornar isso trabalhoso e rastreável.
+**Limite honesto:** ninguém impede alguém de filmar a tela com outro celular. O que se faz —
+e foi feito — é tornar isso trabalhoso e rastreável.
+
+## Custos (Firebase)
+- Login: grátis até 50 mil usuários ativos/mês.
+- Banco: grátis até 1 GiB e 50 mil leituras/dia.
+- Materiais (plano Blaze): grátis até 5 GB guardados e 100 GB baixados/mês.
+- O Firebase **não pausa** projetos parados.
+- Vídeos: Bunny, cobrado por uso (veja a tabela atual no site deles).
 
 ## LGPD
-- Coletamos só nome e e-mail. Publique uma política de privacidade curta e um aviso
-  no cadastro. Para apagar um aluno: Supabase → Authentication → Users → Delete
-  (as tabelas dele são apagadas junto).
+Coletamos só nome e e-mail. Publique uma política de privacidade curta. Para apagar um aluno:
+Firebase → Authentication → Usuários → excluir, e apague o documento dele em `perfis`.
 
-## Custos aproximados
-
-- Supabase: gratuito até 50 mil usuários ativos/mês.
-- Netlify Functions: o plano gratuito cobre com folga esse volume.
-- Bunny Stream: cobrado por GB armazenado e entregue (centavos de dólar por GB) —
-  confira a tabela atual no site deles.
-
-## Próximos passos possíveis
-
-- Venda automática (Mercado Pago / Stripe / Hotmart com webhook → matrícula automática).
-- Certificado em PDF ao concluir 100% do curso.
-- Materiais de apoio (PDF) por aula.
-- Painel administrativo para matricular sem usar SQL.
+## Testar no computador (modo demonstração)
+Dê dois cliques em `ABRIR_PREVIA_AREA_DO_ALUNO.bat` (precisa do Python).

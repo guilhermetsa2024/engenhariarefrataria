@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// Regras de segurança do banco (Firestore) da Área do Aluno TSA.
+// Cole tudo em: Firebase → Firestore Database → Regras → Publicar.
+//
+// Coleções:
+//   perfis/{uid}               nome e e-mail do aluno (o próprio aluno cria no cadastro)
+//   matriculas/{uid}__{curso}  quem tem acesso a qual curso (só o administrador grava)
+//   progresso/{uid}__{aula}    aulas concluídas (cada aluno grava só as próprias)
+//   admins/{uid}               quem é administrador (só você cria, pelo console)
+//   aulas_video/{aula}         aula → vídeo no Bunny (só o servidor lê)
+//   sessoes/{uid}              sessão mais recente (só o servidor lê e grava)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function verificado() { return logado() && request.auth.token.email_verified == true; }
+    function admin() {
+      return logado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /perfis/{uid} {
+      allow read: if (logado() && request.auth.uid == uid) || admin();
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'criado_em'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.criado_em == request.time;
+      allow update, delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if logado() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /matriculas/{id} {
+      allow read: if (verificado() && resource.data.user_id == request.auth.uid) || admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['user_id', 'curso', 'expira_em', 'criado_em'])
+        && id == request.resource.data.user_id + '__' + request.resource.data.curso;
+      allow delete: if admin();
+    }
+
+    match /progresso/{id} {
+      allow read: if (verificado() && resource.data.user_id == request.auth.uid) || admin();
+      allow create, update: if verificado()
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.keys().hasOnly(['user_id', 'aula', 'concluida_em'])
+        && request.resource.data.aula is string
+        && request.resource.data.aula.size() <= 64
+        && id == request.auth.uid + '__' + request.resource.data.aula;
+      allow delete: if verificado() && resource.data.user_id == request.auth.uid;
+    }
+
+    // aulas_video, sessoes e qualquer outra coleção: nenhum acesso pelo site.
+    // (O servidor usa a conta de serviço, que não passa por estas regras.)
+  }
+}

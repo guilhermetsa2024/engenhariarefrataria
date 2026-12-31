@@ -1,0 +1,9 @@
+{
+  "name": "tsa-site",
+  "private": true,
+  "description": "Site TSA Materiais & Metalurgia — dependências das funções do Netlify (área do aluno)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "firebase-admin": "14.7.0"
+  }
+}

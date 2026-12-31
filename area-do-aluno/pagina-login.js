@@ -1,4 +1,4 @@
-import { MODO_DEMO, avisoDemo, usuarioAtual, entrar, cadastrar, recuperarSenha, definirNovaSenha, supabaseClient } from "./app.js";
+import { MODO_DEMO, avisoDemo, usuarioAtual, entrar, cadastrar, recuperarSenha } from "./app.js";
 
 document.getElementById("demo").innerHTML = avisoDemo(true);
 const msg = document.getElementById("msg");
@@ -9,8 +9,7 @@ function irPara(painel) {
   limpar();
   document.querySelectorAll("[data-painel]").forEach((f) => (f.hidden = f.dataset.painel !== painel));
   document.querySelectorAll(".abas button").forEach((b) => b.setAttribute("aria-selected", b.dataset.aba === painel));
-  document.querySelector(".abas").hidden = painel === "nova";
-}
+  }
 document.querySelectorAll("[data-aba]").forEach((b) => b.onclick = () => irPara(b.dataset.aba));
 document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => irPara(b.dataset.ir));
 
@@ -27,7 +26,7 @@ document.getElementById("f-entrar").onsubmit = (ev) => { ev.preventDefault(); en
 
 document.getElementById("f-cadastro").onsubmit = (ev) => { ev.preventDefault(); enviar(ev.target, async () => {
   const r = await cadastrar(ev.target["c-nome"].value.trim(), ev.target["c-email"].value.trim(), ev.target["c-senha"].value);
-  if (r.precisaConfirmar) { ev.target.reset(); mostrar("Conta criada! Enviamos um link de confirmação para o seu e-mail.", "ok"); }
+  if (r.precisaConfirmar) { ev.target.reset(); irPara("entrar"); mostrar("Conta criada! Enviamos um link de confirmação para o seu e-mail. Clique nele e depois entre aqui. Veja também a caixa de spam.", "ok"); }
   else location.href = "painel.html";
 }); };
 
@@ -36,17 +35,7 @@ document.getElementById("f-recuperar").onsubmit = (ev) => { ev.preventDefault();
   mostrar(MODO_DEMO ? "No modo demonstração nenhum e-mail é enviado." : "Se o e-mail estiver cadastrado, o link chega em instantes.", "ok");
 }); };
 
-document.getElementById("f-nova").onsubmit = (ev) => { ev.preventDefault(); enviar(ev.target, async () => {
-  await definirNovaSenha(ev.target["n-senha"].value);
-  location.href = "painel.html";
-}); };
 
-// Link de recuperação de senha → mostra o formulário de nova senha
-let emRecuperacao = /type=recovery/.test(location.hash);
-if (!MODO_DEMO) {
-  const c = await supabaseClient();
-  c.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") { emRecuperacao = true; irPara("nova"); } });
-}
-if (emRecuperacao) irPara("nova");
-else usuarioAtual().then((u) => { if (u) location.replace("painel.html"); }).catch(() => {});
 
+// Quem já está logado vai direto para o painel
+usuarioAtual().then((u) => { if (u) location.replace("painel.html"); }).catch(() => {});

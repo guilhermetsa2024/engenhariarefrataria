@@ -1,11 +1,9 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, registrarSessaoSeLogado, souAdmin, sair, cursosMatriculados, aulasConcluidas, ultimaAula, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, cursosMatriculados, aulasConcluidas, ultimaAula, esc } from "./app.js";
 import { CATALOGO, aulasDoCurso } from "./catalogo.js";
 import { CONFIG } from "./config.js";
 
-const veioDoEmail = /access_token=/.test(location.hash); // confirmação de cadastro
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
-if (veioDoEmail) await registrarSessaoSeLogado();
 const pn = u.nome.split(" ")[0];
 document.getElementById("ola").textContent = `Olá, ${pn.charAt(0).toUpperCase() + pn.slice(1)}!`;
 document.getElementById("avatar").textContent = u.nome.slice(0, 2);

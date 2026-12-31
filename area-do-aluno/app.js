@@ -1,15 +1,19 @@
 // Camada única de dados da Área do Aluno.
-// Funciona em dois modos: Supabase (real) ou demonstração (demo-store.js).
+// Funciona em dois modos: Firebase (real) ou demonstração (demo-store.js).
 import { CONFIG } from "./config.js";
+import * as demo from "./demo-store.js";
 
-export const MODO_DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
-
-// A biblioteca do Supabase fica hospedada no PRÓPRIO site (pasta vendor/),
-// com verificação de integridade: se alguém alterar o arquivo, o navegador recusa.
-const SUPABASE_JS = "vendor/supabase-2.121.0.js";
-const SUPABASE_SRI = "sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p";
-
+export const MODO_DEMO = !CONFIG.FIREBASE || !CONFIG.FIREBASE.apiKey;
 export const SENHA_MINIMA = 8;
+const local = demo.navegador;
+
+// As bibliotecas do Firebase ficam hospedadas no PRÓPRIO site (pasta vendor/),
+// com verificação de integridade: se alguém alterar um arquivo, o navegador recusa.
+const LIBS = [
+  ["vendor/firebase-app-compat-12.19.0.js", "sha384-6xmFFuWp9rSVYgtnEkvzUboSJTMFV7W/AR5O03s74wMhYped8g13XeQjvMUBSTyz"],
+  ["vendor/firebase-auth-compat-12.19.0.js", "sha384-FSi6EwqS5oMxYc4WTw2h1mL2/wOyPoTN/GbCT+HSN7bblPi2epoGw5TDFkd8U+Qc"],
+  ["vendor/firebase-firestore-compat-12.19.0.js", "sha384-Ra0Cr3ei/S9B6fRyIJEwo0qaNv0IWKVNW9EilLl5xtg+arEI86KZpBO2EE7sTUzx"],
+];
 
 function carregarScript(src, integrity) {
   return new Promise((ok, falha) => {
@@ -20,49 +24,56 @@ function carregarScript(src, integrity) {
   });
 }
 
-let _sb = null;
-async function sb() {
+let _fb = null;
+async function fb() {
   if (MODO_DEMO) return null;
-  if (!_sb) {
-    if (!window.supabase) await carregarScript(SUPABASE_JS, SUPABASE_SRI);
-    _sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    });
+  if (!_fb) {
+    _fb = (async () => {
+      for (const [src, sri] of LIBS) await carregarScript(src, sri);
+      const f = window.firebase;
+      f.initializeApp(CONFIG.FIREBASE);
+      const auth = f.auth();
+      auth.languageCode = "pt-BR";
+      if (CONFIG.EMULADOR_AUTH) auth.useEmulator(CONFIG.EMULADOR_AUTH);
+      await auth.setPersistence(f.auth.Auth.Persistence.LOCAL);
+      // espera o Firebase dizer se já existe alguém logado neste navegador
+      await new Promise((ok) => { const parar = auth.onAuthStateChanged(() => { parar(); ok(); }); });
+      return { f, auth, db: f.firestore() };
+    })();
   }
-  return _sb;
+  return _fb;
 }
-export { sb as supabaseClient };
-
-// Marca ESTA sessão como a única válida da conta (o login mais recente vence).
-// O servidor lê o identificador da própria sessão assinada, então não dá para forjar.
-async function registrarSessao() {
-  const c = await sb();
-  const { error } = await c.rpc("registrar_sessao");
-  if (error) throw new Error("Não foi possível iniciar a sessão. Tente novamente.");
-}
-
-// ── armazenamento do modo demonstração ──
-import * as demo from "./demo-store.js";
-const local = demo.navegador;
 
 // ── mensagens de erro em português ──
 function traduzErro(e) {
-  const m = (e && (e.message || e.error_description || String(e))) || "Erro desconhecido";
-  if (/Invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
-  if (/Email not confirmed/i.test(m)) return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
-  if (/already registered|already exists/i.test(m)) return "Este e-mail já tem cadastro. Use “Entrar” ou “Esqueci a senha”.";
-  if (/Password should be at least|weak password|password is known/i.test(m)) return `Escolha uma senha mais forte: no mínimo ${SENHA_MINIMA} caracteres, com letras e números, e que não seja uma senha vazada conhecida.`;
-  if (/rate limit/i.test(m)) return "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.";
+  const c = (e && e.code) || "";
+  const m = (e && e.message) || "Erro desconhecido";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "E-mail ou senha incorretos.";
+  if (/email-already-in-use/.test(c)) return "Este e-mail já tem cadastro. Use “Entrar” ou “Esqueci a senha”.";
+  if (/invalid-email/.test(c)) return "Digite um e-mail válido.";
+  if (/weak-password|password-does-not-meet-requirements/.test(c)) return `Escolha uma senha mais forte: no mínimo ${SENHA_MINIMA} caracteres, com letras e números.`;
+  if (/too-many-requests/.test(c)) return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+  if (/network-request-failed|unavailable/.test(c)) return "Sem conexão com o servidor. Verifique sua internet e tente de novo.";
+  if (/permission-denied/.test(c)) return "Você não tem permissão para isso.";
+  if (/user-disabled/.test(c)) return "Esta conta foi desativada. Fale com a TSA.";
   return m;
 }
+
+function validarSenha(senha) {
+  if (!senha || senha.length < SENHA_MINIMA || !/[A-Za-z]/.test(senha) || !/\d/.test(senha))
+    throw new Error(`A senha precisa ter no mínimo ${SENHA_MINIMA} caracteres, com letras e números.`);
+}
+
+const urlDeVolta = () => ({ url: location.origin + "/area-do-aluno/index.html" });
+const paraData = (v) => (v && typeof v.toDate === "function" ? v.toDate() : v ? new Date(v) : null);
 
 // ───────────────── Autenticação ─────────────────
 export async function usuarioAtual() {
   if (MODO_DEMO) return demo.sessao();
-  const c = await sb();
-  const { data } = await c.auth.getSession();
-  const u = data.session?.user;
-  return u ? { id: u.id, email: u.email, nome: u.user_metadata?.nome || u.email.split("@")[0] } : null;
+  const { auth } = await fb();
+  const u = auth.currentUser;
+  if (!u || !u.emailVerified) return null; // só entra quem confirmou o e-mail
+  return { id: u.uid, email: u.email, nome: u.displayName || u.email.split("@")[0] };
 }
 
 export async function entrar(email, senha) {
@@ -73,16 +84,16 @@ export async function entrar(email, senha) {
     await demo.abrirSessao(aluno);
     return aluno;
   }
-  const c = await sb();
-  const { error } = await c.auth.signInWithPassword({ email, password: senha });
-  if (error) throw new Error(traduzErro(error));
-  await registrarSessao();
+  const { auth } = await fb();
+  let cred;
+  try { cred = await auth.signInWithEmailAndPassword(email, senha); }
+  catch (e) { throw new Error(traduzErro(e)); }
+  if (!cred.user.emailVerified) {
+    await cred.user.sendEmailVerification(urlDeVolta()).catch(() => {});
+    await auth.signOut();
+    throw new Error(`Confirme seu e-mail antes de entrar: reenviamos o link para ${email}. Veja também a caixa de spam.`);
+  }
   return usuarioAtual();
-}
-
-function validarSenha(senha) {
-  if (!senha || senha.length < SENHA_MINIMA || !/[A-Za-z]/.test(senha) || !/\d/.test(senha))
-    throw new Error(`A senha precisa ter no mínimo ${SENHA_MINIMA} caracteres, com letras e números.`);
 }
 
 export async function cadastrar(nome, email, senha) {
@@ -97,43 +108,38 @@ export async function cadastrar(nome, email, senha) {
     await demo.abrirSessao(aluno);
     return { precisaConfirmar: false };
   }
-  const c = await sb();
-  const { data, error } = await c.auth.signUp({
-    email, password: senha,
-    options: { data: { nome }, emailRedirectTo: location.origin + "/area-do-aluno/painel.html" },
-  });
-  if (error) throw new Error(traduzErro(error));
-  if (data.session) await registrarSessao();
-  return { precisaConfirmar: !data.session };
+  const { f, auth, db } = await fb();
+  let cred;
+  try { cred = await auth.createUserWithEmailAndPassword(email, senha); }
+  catch (e) { throw new Error(traduzErro(e)); }
+  const nomeLimpo = String(nome || "").trim().slice(0, 120);
+  try {
+    await cred.user.updateProfile({ displayName: nomeLimpo });
+    // perfil visível para o administrador (nome e e-mail apenas)
+    await db.doc(`perfis/${cred.user.uid}`).set({
+      nome: nomeLimpo, email: cred.user.email, criado_em: f.firestore.FieldValue.serverTimestamp(),
+    });
+    await cred.user.sendEmailVerification(urlDeVolta());
+  } finally {
+    await auth.signOut();
+  }
+  return { precisaConfirmar: true };
 }
 
 export async function recuperarSenha(email) {
   if (MODO_DEMO) return;
-  const c = await sb();
-  const { error } = await c.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + "/area-do-aluno/index.html",
-  });
-  if (error) throw new Error(traduzErro(error));
-}
-
-export async function definirNovaSenha(senha) {
-  validarSenha(senha);
-  const c = await sb();
-  const { error } = await c.auth.updateUser({ password: senha });
-  if (error) throw new Error(traduzErro(error));
-  await registrarSessao();
-}
-
-// Depois de confirmar o e-mail, o aluno chega logado pelo link: registra a sessão.
-export async function registrarSessaoSeLogado() {
-  if (MODO_DEMO) return;
-  if (await usuarioAtual()) await registrarSessao().catch(() => {});
+  const { auth } = await fb();
+  try { await auth.sendPasswordResetEmail(email, urlDeVolta()); }
+  catch (e) {
+    // não revela se o e-mail existe ou não
+    if (!/user-not-found|invalid-email/.test(e.code || "")) throw new Error(traduzErro(e));
+  }
 }
 
 export async function sair() {
   if (MODO_DEMO) { await demo.fecharSessao(); return; }
-  const c = await sb();
-  await c.auth.signOut();
+  const { auth } = await fb();
+  await auth.signOut();
 }
 
 // Redireciona para o login se não houver sessão
@@ -158,10 +164,14 @@ export async function cursosMatriculados() {
       .filter((m) => m.aluno === u.id && (!m.expira_em || new Date(m.expira_em) > agora))
       .map((m) => m.curso);
   }
-  const c = await sb();
-  const { data, error } = await c.from("matriculas").select("curso_slug");
-  if (error) throw new Error(traduzErro(error));
-  return data.map((r) => r.curso_slug);
+  const { auth, db } = await fb();
+  try {
+    const s = await db.collection("matriculas").where("user_id", "==", auth.currentUser.uid).get();
+    const agora = new Date();
+    return s.docs.map((d) => d.data())
+      .filter((m) => !m.expira_em || paraData(m.expira_em) > agora)
+      .map((m) => m.curso);
+  } catch (e) { throw new Error(traduzErro(e)); }
 }
 
 export async function aulasConcluidas() {
@@ -170,10 +180,11 @@ export async function aulasConcluidas() {
     if (!u) return new Set(local.get("tsa_demo_prog", []));
     return new Set((await demo.listar("progresso")).filter((p) => p.aluno === u.id).map((p) => p.aula));
   }
-  const c = await sb();
-  const { data, error } = await c.from("progresso").select("aula_id");
-  if (error) throw new Error(traduzErro(error));
-  return new Set(data.map((r) => r.aula_id));
+  const { auth, db } = await fb();
+  try {
+    const s = await db.collection("progresso").where("user_id", "==", auth.currentUser.uid).get();
+    return new Set(s.docs.map((d) => d.data().aula));
+  } catch (e) { throw new Error(traduzErro(e)); }
 }
 
 export async function marcarAula(aulaId, concluida) {
@@ -190,28 +201,27 @@ export async function marcarAula(aulaId, concluida) {
     else await demo.apagar("progresso", id);
     return;
   }
-  const c = await sb();
-  const { data } = await c.auth.getUser();
-  if (concluida) {
-    const { error } = await c.from("progresso").upsert({ user_id: data.user.id, aula_id: aulaId });
-    if (error) throw new Error(traduzErro(error));
-  } else {
-    const { error } = await c.from("progresso").delete().eq("aula_id", aulaId);
-    if (error) throw new Error(traduzErro(error));
-  }
+  const { f, auth, db } = await fb();
+  const uid = auth.currentUser.uid;
+  const ref = db.doc(`progresso/${uid}__${aulaId}`);
+  try {
+    if (concluida) await ref.set({ user_id: uid, aula: aulaId, concluida_em: f.firestore.FieldValue.serverTimestamp() });
+    else await ref.delete();
+  } catch (e) { throw new Error(traduzErro(e)); }
 }
 
 export function ultimaAula(slug) { return local.get("tsa_ultima_" + slug, null); }
 export function guardarUltimaAula(slug, aulaId) { local.set("tsa_ultima_" + slug, aulaId); }
 
 // ───────────────── Administração ─────────────────
-// No site real, só quem está na tabela "admins" do Supabase passa daqui — e,
-// mesmo que alguém abra a página de admin, o banco recusa os dados (regras RLS).
+// No site real, só quem tem um documento em "admins" no Firestore passa daqui — e,
+// mesmo que alguém abra a página de admin, o banco recusa os dados (firestore.rules).
 export async function souAdmin() {
   if (MODO_DEMO) return true;
-  const c = await sb();
-  const { data, error } = await c.rpc("sou_admin");
-  return !error && data === true;
+  const { auth, db } = await fb();
+  if (!auth.currentUser) return false;
+  try { return (await db.doc(`admins/${auth.currentUser.uid}`).get()).exists; }
+  catch { return false; }
 }
 
 // Lista de alunos com matrículas e aulas concluídas
@@ -224,19 +234,21 @@ export async function listarAlunos() {
       concluidas: new Set(prog.filter((p) => p.aluno === a.id).map((p) => p.aula)),
     }));
   }
-  const c = await sb();
-  const [pf, mt, pg] = await Promise.all([
-    c.from("perfis").select("user_id,nome,email,criado_em").order("criado_em", { ascending: false }),
-    c.from("matriculas").select("user_id,curso_slug,expira_em"),
-    c.from("progresso").select("user_id,aula_id"),
-  ]);
-  const erro = pf.error || mt.error || pg.error;
-  if (erro) throw new Error(traduzErro(erro));
-  return pf.data.map((p) => ({
-    id: p.user_id, nome: p.nome, email: p.email, criado_em: p.criado_em, exemplo: false,
-    matriculas: mt.data.filter((m) => m.user_id === p.user_id).map((m) => ({ curso: m.curso_slug, expira_em: m.expira_em })),
-    concluidas: new Set(pg.data.filter((x) => x.user_id === p.user_id).map((x) => x.aula_id)),
-  }));
+  const { db } = await fb();
+  try {
+    const [pf, mt, pg] = await Promise.all([
+      db.collection("perfis").get(), db.collection("matriculas").get(), db.collection("progresso").get(),
+    ]);
+    const mats = mt.docs.map((d) => d.data()), prog = pg.docs.map((d) => d.data());
+    return pf.docs.map((d) => {
+      const p = d.data();
+      return {
+        id: d.id, nome: p.nome, email: p.email, criado_em: paraData(p.criado_em)?.toISOString() || "", exemplo: false,
+        matriculas: mats.filter((m) => m.user_id === d.id).map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em)?.toISOString() || null })),
+        concluidas: new Set(prog.filter((x) => x.user_id === d.id).map((x) => x.aula)),
+      };
+    });
+  } catch (e) { throw new Error(traduzErro(e)); }
 }
 
 // Libera (ativo=true) ou remove (ativo=false) o acesso de um aluno a um curso
@@ -247,23 +259,23 @@ export async function definirMatricula(alunoId, curso, ativo, expiraEm = null) {
     else await demo.apagar("matriculas", id);
     return;
   }
-  const c = await sb();
-  const r = ativo
-    ? await c.from("matriculas").upsert({ user_id: alunoId, curso_slug: curso, expira_em: expiraEm })
-    : await c.from("matriculas").delete().eq("user_id", alunoId).eq("curso_slug", curso);
-  if (r.error) throw new Error(traduzErro(r.error));
+  const { f, db } = await fb();
+  const ref = db.doc(`matriculas/${alunoId}__${curso}`);
+  try {
+    if (ativo) await ref.set({
+      user_id: alunoId, curso,
+      expira_em: expiraEm ? f.firestore.Timestamp.fromDate(new Date(expiraEm)) : null,
+      criado_em: f.firestore.FieldValue.serverTimestamp(),
+    });
+    else await ref.delete();
+  } catch (e) { throw new Error(traduzErro(e)); }
 }
 
-// ───────────────── Vídeo protegido ─────────────────
-// Pede à função do Netlify um link assinado e temporário do Bunny Stream.
-export async function linkDoVideo(aulaId) {
-  if (MODO_DEMO) return null;
-  const c = await sb();
-  const { data } = await c.auth.getSession();
-  const token = data.session?.access_token;
-  const r = await fetch(`${CONFIG.VIDEO_API}?aula=${encodeURIComponent(aulaId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+// ───────────────── Vídeo e materiais protegidos ─────────────────
+async function chamarServidor(url, msgPadrao) {
+  const { auth } = await fb();
+  const token = auth.currentUser ? await auth.currentUser.getIdToken() : "";
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 429) throw new Error("Muitas solicitações seguidas. Aguarde um minuto.");
   if (r.status === 409 || r.status === 401) {
@@ -271,21 +283,20 @@ export async function linkDoVideo(aulaId) {
     e.sessaoEncerrada = true;
     throw e;
   }
-  if (!r.ok) throw new Error(j.erro || "Não foi possível carregar o vídeo.");
+  if (!r.ok) throw new Error(j.erro || msgPadrao);
   return j.url;
+}
+
+// Pede à função do Netlify um link assinado e temporário do Bunny Stream.
+export async function linkDoVideo(aulaId) {
+  if (MODO_DEMO) return null;
+  return chamarServidor(`${CONFIG.VIDEO_API}?aula=${encodeURIComponent(aulaId)}`, "Não foi possível carregar o vídeo.");
 }
 
 // Material complementar (PDF etc.): link temporário, só para matriculados
 export async function linkDoMaterial(cursoSlug, arquivo) {
   if (MODO_DEMO) return null;
-  const c = await sb();
-  const { data } = await c.auth.getSession();
-  const r = await fetch(`${CONFIG.MATERIAL_API}?curso=${encodeURIComponent(cursoSlug)}&arquivo=${encodeURIComponent(arquivo)}`, {
-    headers: { Authorization: `Bearer ${data.session?.access_token}` },
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erro || "Não foi possível baixar o material.");
-  return j.url;
+  return chamarServidor(`${CONFIG.MATERIAL_API}?curso=${encodeURIComponent(cursoSlug)}&arquivo=${encodeURIComponent(arquivo)}`, "Não foi possível baixar o material.");
 }
 
 // ───────────────── utilidades de interface ─────────────────
