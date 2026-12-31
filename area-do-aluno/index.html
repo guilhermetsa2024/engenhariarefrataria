@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>Área do Aluno | TSA Materiais &amp; Metalurgia</title>
+<link rel="stylesheet" href="fontes.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="demo"></div>
+<main class="login-page">
+  <section class="login-arte">
+    <a class="marca" href="../index.html"><span class="mk">TSA</span><span><b>Materiais &amp; Metalurgia</b><small>Área do aluno</small></span></a>
+    <div>
+      <div class="eyebrow">TSA Educação / Plataforma de cursos</div>
+      <h1 style="margin-top:14px">Conhecimento técnico, <span>no seu ritmo.</span></h1>
+      <p>Acesse suas aulas em vídeo, acompanhe o progresso e retome de onde parou — no computador ou no celular.</p>
+      <ul class="login-lista">
+        <li>Aulas gravadas por especialistas da indústria</li>
+        <li>Progresso salvo automaticamente por aula</li>
+        <li>Acesso liberado aos cursos em que você está matriculado</li>
+      </ul>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--muted);letter-spacing:.14em">ENGENHARIA • EDUCAÇÃO • TECNOLOGIA</div>
+  </section>
+
+  <section class="login-form-wrap">
+    <div class="cartao">
+      <div class="abas" role="tablist">
+        <button role="tab" data-aba="entrar" aria-selected="true">Entrar</button>
+        <button role="tab" data-aba="cadastro" aria-selected="false">Criar conta</button>
+      </div>
+
+      <div id="msg" class="msg" role="alert"></div>
+
+      <div id="bloco-google">
+        <button type="button" class="btn-google" id="btn-google">
+          <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          <span>Continuar com Google</span>
+        </button>
+        <p class="aviso-aceite">Ao continuar com o Google, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+        <div class="ou"><span>ou com e-mail</span></div>
+      </div>
+
+      <!-- Entrar -->
+      <form id="f-entrar" data-painel="entrar">
+        <h2>Bem-vindo de volta</h2>
+        <p class="sub">Entre com o e-mail cadastrado.</p>
+        <div class="campo"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="email" required/></div>
+        <div class="campo"><label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required/></div>
+        <div class="linha-acoes"><button type="button" class="link" data-ir="recuperar">Esqueci a senha</button></div>
+        <button class="btn" type="submit">Entrar <span>→</span></button>
+      </form>
+
+      <!-- Cadastro -->
+      <form id="f-cadastro" data-painel="cadastro" hidden>
+        <h2>Criar sua conta</h2>
+        <p class="sub">Depois do cadastro, a TSA libera os cursos contratados.</p>
+        <div class="campo"><label for="c-nome">Nome completo</label><input id="c-nome" autocomplete="name" required/></div>
+        <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" required/></div>
+        <div class="campo"><label for="c-senha">Senha (mín. 8 caracteres, com letras e números)</label><input id="c-senha" type="password" minlength="8" autocomplete="new-password" required/></div>
+        <label class="aceite"><input type="checkbox" id="c-aceite" required/><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
+        <button class="btn" type="submit">Criar conta <span>→</span></button>
+      </form>
+
+      <!-- Recuperar -->
+      <form id="f-recuperar" data-painel="recuperar" hidden>
+        <h2>Recuperar senha</h2>
+        <p class="sub">Enviaremos um link para você criar uma nova senha.</p>
+        <div class="campo"><label for="r-email">E-mail</label><input id="r-email" type="email" autocomplete="email" required/></div>
+        <button class="btn" type="submit">Enviar link</button>
+        <div style="text-align:center;margin-top:14px"><button type="button" class="link" data-ir="entrar">Voltar para o login</button></div>
+      </form>
+
+
+      <a class="voltar-site" href="../index.html">← Voltar ao site da TSA</a>
+      <p class="links-legais"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="pagina-login.js"></script>
+<script src="/contador.js" defer></script>
+</body>
+</html>

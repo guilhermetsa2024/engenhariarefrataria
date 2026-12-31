@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// Regras do Firebase Storage (materiais em PDF etc.).
+// Cole em: Firebase → Storage → Regras → Publicar.
+// Ninguém acessa os arquivos direto: o download é sempre por um link
+// temporário gerado pelo servidor, só para alunos matriculados.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
