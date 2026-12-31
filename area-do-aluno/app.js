@@ -556,6 +556,28 @@ export async function usoMateriais() {
   return j;
 }
 
+// Visitas ao site nos últimos 30 dias (contagem anônima, só para o administrador)
+export async function estatisticasVisitas() {
+  if (MODO_DEMO) {
+    const hoje = Date.now();
+    const dias = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(hoje - (29 - i) * 86400000).toISOString().slice(0, 10);
+      const v = 8 + Math.round(6 * Math.sin(i / 3) + (i % 7 === 1 ? 9 : 0) + i / 3);
+      return { dia: d, visitas: v, paginas_vistas: Math.round(v * 2.4) };
+    });
+    return { exemplo: true, dias, mais_vistas: [
+      { pagina: "/", vistas: 310 }, { pagina: "/cursos/engenharia-refratarios/", vistas: 184 },
+      { pagina: "/calculadora/", vistas: 97 }, { pagina: "/area-do-aluno/", vistas: 61 },
+    ] };
+  }
+  const { auth } = await fb();
+  const token = auth.currentUser ? await auth.currentUser.getIdToken() : "";
+  const r = await fetch(CONFIG.VISITAS_API, { headers: { Authorization: `Bearer ${token}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || "Não foi possível ler as visitas.");
+  return j;
+}
+
 // ───────────────── utilidades de interface ─────────────────
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

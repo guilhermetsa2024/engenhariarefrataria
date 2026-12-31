@@ -1,4 +1,4 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, usoMateriais, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, usoMateriais, estatisticasVisitas, esc } from "./app.js";
 import { CATALOGO, aulasDoCurso } from "./catalogo.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
@@ -10,6 +10,8 @@ if (!(await souAdmin())) {
   document.getElementById("negado").hidden = false;
   throw new Error("sem permissão");
 }
+// as visitas do próprio administrador não entram na contagem deste navegador
+try { localStorage.setItem("tsa_nao_contar", "1"); } catch {}
 
 const msg = document.getElementById("msg");
 const aviso = (t, tipo = "ok") => { msg.textContent = t; msg.className = "msg " + tipo; clearTimeout(aviso.t); aviso.t = setTimeout(() => (msg.className = "msg"), 4000); };
@@ -183,3 +185,34 @@ async function carregarCustos() {
   </div>`;
 }
 carregarCustos();
+
+// ── Visitas ao site (contagem anônima) ──
+const nomePagina = (p) => ({ "/": "Página inicial", "/area-do-aluno/": "Área do aluno (login)" }[p] || p);
+async function carregarVisitas() {
+  const el = document.getElementById("visitas");
+  let v;
+  try { v = await estatisticasVisitas(); }
+  catch (e) {
+    el.innerHTML = `<div class="custo-card medio"><div class="custo-cab"><h2>Visitas ao site</h2><span class="custo-selo medio">Indisponível</span></div><p class="custo-motivo">${esc(e.message)}</p></div>`;
+    return;
+  }
+  const d = v.dias, soma = (arr, k) => arr.reduce((s, x) => s + x[k], 0);
+  const hoje = d[d.length - 1], ult7 = d.slice(-7), ult14 = d.slice(-14);
+  const max = Math.max(1, ...ult14.map((x) => x.visitas));
+  const dm = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  el.innerHTML = `<div class="custo-card ok visitas-card">
+    <div class="custo-cab"><h2>Visitas ao site</h2><span class="custo-selo ok">Anônimo · sem cookies</span></div>
+    ${v.exemplo ? `<p class="custo-exemplo">Números de exemplo, só para mostrar como o quadro aparece.</p>` : ""}
+    <div class="vis-numeros">
+      <div><b>${hoje.visitas}</b><span>visitas hoje</span><small>${hoje.paginas_vistas} páginas vistas</small></div>
+      <div><b>${soma(ult7, "visitas")}</b><span>últimos 7 dias</span><small>${soma(ult7, "paginas_vistas")} páginas vistas</small></div>
+      <div><b>${soma(d, "visitas")}</b><span>últimos 30 dias</span><small>${soma(d, "paginas_vistas")} páginas vistas</small></div>
+    </div>
+    <div class="vis-grafico" role="img" aria-label="Visitas por dia nas últimas duas semanas">
+      ${ult14.map((x) => `<div class="vis-col" title="${dm(x.dia)}: ${x.visitas} visitas, ${x.paginas_vistas} páginas"><span class="vis-n">${x.visitas || ""}</span><i style="height:${Math.round((x.visitas / max) * 100)}%"></i><small>${dm(x.dia)}</small></div>`).join("")}
+    </div>
+    ${v.mais_vistas.length ? `<h3 class="vis-sub">Páginas mais vistas (30 dias)</h3><ol class="vis-top">${v.mais_vistas.map((p) => `<li><span>${esc(nomePagina(p.pagina))}</span><b>${p.vistas}</b></li>`).join("")}</ol>` : `<p class="custo-motivo">Ainda não há visitas registradas. A contagem começa quando esta versão for publicada.</p>`}
+    <p class="custo-nota">"Visita" = uma pessoa navegando no site (várias páginas na mesma aba contam como uma visita). Robôs e as suas próprias visitas neste navegador não entram na conta. O dia vira à meia-noite de Brasília.</p>
+  </div>`;
+}
+carregarVisitas();

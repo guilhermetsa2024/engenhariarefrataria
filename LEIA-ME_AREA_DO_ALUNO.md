@@ -19,6 +19,9 @@ netlify/functions/video-url.mjs     → libera vídeo só para aluno matriculado
 netlify/functions/material-url.mjs  → libera PDFs/slides só para aluno matriculado
 netlify/functions/uso-materiais.mjs → uso dos PDFs x faixa gratuita (aviso de custos do admin)
 netlify/functions/excluir-conta.mjs → exclui a conta e todos os dados do aluno
+netlify/functions/visita.mjs       → conta visitas (anônimo, por dia e por página)
+netlify/functions/visitas.mjs      → resumo das visitas para o painel do administrador
+contador.js (raiz)                  → script incluído em todas as páginas do site
 netlify/lib/acesso.mjs              → verificação comum (login, e-mail, sessão, matrícula)
 firebase/firestore.rules            → regras de segurança do banco
 firebase/storage.rules              → regras dos arquivos (bloqueia acesso direto)
@@ -150,6 +153,14 @@ Quem não está em `admins` vê "Acesso restrito" — e, mesmo que mexa na pági
 
 **Limite honesto:** ninguém impede alguém de filmar a tela com outro celular. O que se faz —
 e foi feito — é tornar isso trabalhoso e rastreável.
+
+## Contador de visitas
+Todas as páginas carregam `/contador.js`, que avisa o servidor que uma página foi vista.
+O painel do administrador mostra visitas de hoje, 7 e 30 dias e as páginas mais vistas.
+- Anônimo: não guarda IP, nome nem navegador; só números por dia (`visitas/{AAAA-MM-DD}`).
+- Robôs e o próprio administrador (no navegador em que abriu o painel) não entram na conta.
+- **Página nova no site?** Coloque antes de `</body>`: `<script src="/contador.js" defer></script>`.
+- Custo: cada página vista é 1 gravação no Firestore (grátis até 20 mil por dia).
 
 ## Custos (Firebase)
 - Login: grátis até 50 mil usuários ativos/mês.
