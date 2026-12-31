@@ -1,0 +1,10 @@
+/* Logo padrão da TSA — o mesmo em todas as páginas (marca.css) */
+a.tsa-marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none!important;color:#f3f0ea!important;flex-shrink:0;line-height:1}
+a.tsa-marca .tsa-marca-selo{display:flex;align-items:center;justify-content:center;width:45px;height:42px;border:2px solid #e8740a;clip-path:polygon(9% 0,91% 0,100% 17%,100% 83%,91% 100%,9% 100%,0 83%,0 17%);font:700 20px 'Space Grotesk',system-ui,sans-serif;letter-spacing:-1.5px;color:#e8740a;background:transparent;padding:0;border-radius:0;box-sizing:border-box}
+a.tsa-marca .tsa-marca-txt{display:block;font:700 10.5px/1.38 'Space Grotesk',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f3f0ea;text-align:left}
+a.tsa-marca .tsa-marca-txt small{display:block;font:500 7.5px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;color:#9ba6b8;margin-top:4px;text-transform:uppercase}
+a.tsa-marca.grande .tsa-marca-selo{width:60px;height:51px;font-size:24px;letter-spacing:-2px}
+a.tsa-marca.grande .tsa-marca-txt{font-size:12px}
+a.tsa-marca.grande .tsa-marca-txt small{font-size:9px}
+.tsa-marca-area{display:inline-flex;align-items:center;margin-left:14px;padding:5px 10px;border:1px solid rgba(232,116,10,.45);border-radius:20px;color:#ff9a3d;font:600 11px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+@media (max-width:520px){.tsa-marca-area{display:none}}
