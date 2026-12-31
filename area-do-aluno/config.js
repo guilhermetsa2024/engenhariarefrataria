@@ -13,11 +13,12 @@
 
 export const CONFIG = {
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",        // ex.: "tsa-area-do-aluno.firebaseapp.com"
-    projectId: "",         // ex.: "tsa-area-do-aluno"
-    storageBucket: "",     // ex.: "tsa-area-do-aluno.firebasestorage.app"
-    appId: "",
+    apiKey: "AIzaSyCA3_ckVB8LJvpIbmi4fS3TQJxiO0I-jZ4",
+    authDomain: "tsa-area-do-aluno.firebaseapp.com",
+    projectId: "tsa-area-do-aluno",
+    storageBucket: "tsa-area-do-aluno.firebasestorage.app",
+    messagingSenderId: "300510374039",
+    appId: "1:300510374039:web:701edf523d33ee7a9ce1d2",
   },
 
   // Para onde levar quem quer comprar/solicitar acesso a um curso
