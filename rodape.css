@@ -1,0 +1,26 @@
+/* Rodapé único da TSA — incluído em todas as páginas (rodape.css) */
+html{scroll-behavior:smooth}
+footer.tsa-rodape{display:block;margin:56px 0 0;padding:0;background:#0d1016;border-top:1px solid rgba(255,255,255,.1);color:#c4cbd6;font-family:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;text-align:left}
+footer.tsa-rodape *{box-sizing:border-box}
+footer.tsa-rodape div,footer.tsa-rodape a,footer.tsa-rodape p{position:static;backdrop-filter:none;border-bottom:0;z-index:auto}
+footer.tsa-rodape .trf-in{max-width:1240px;margin:0 auto;padding:30px 22px 22px}
+footer.tsa-rodape .trf-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;flex-wrap:wrap}
+footer.tsa-rodape .trf-marca{display:grid;gap:16px}
+footer.tsa-rodape .trf-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:#f2f4f8}
+footer.tsa-rodape .trf-mk{background:#e8740a;color:#10131a;font-weight:800;font-size:13px;letter-spacing:.06em;padding:6px 8px;border-radius:6px}
+footer.tsa-rodape .trf-nome{display:flex;flex-direction:column;font-weight:700;font-size:16px;color:#f2f4f8}
+footer.tsa-rodape .trf-nome small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:#8b95a5;letter-spacing:.02em}
+footer.tsa-rodape .trf-redes{display:flex;gap:14px}
+footer.tsa-rodape .trf-redes a{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.16);color:#e7ebf1;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+footer.tsa-rodape .trf-redes a:hover{border-color:#e8740a;color:#e8740a;background:rgba(232,116,10,.08)}
+footer.tsa-rodape .trf-ico{width:18px;height:18px;display:block}
+footer.tsa-rodape .trf-links{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:flex-end;max-width:720px;padding-top:6px}
+footer.tsa-rodape .trf-links a{color:#aeb7c4;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+footer.tsa-rodape .trf-links a:hover{color:#ff9a3d}
+footer.tsa-rodape .trf-nota{margin:18px 0 0;font-size:12.5px;color:#7f8897}
+footer.tsa-rodape .trf-base{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+footer.tsa-rodape .trf-base p{margin:0;font-size:13px;color:#9aa3b0}
+footer.tsa-rodape .trf-topo-link{display:inline-flex;align-items:center;gap:10px;color:#f2f4f8;text-decoration:none;font-weight:700;font-size:14px}
+footer.tsa-rodape .trf-seta{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(232,116,10,.16);color:#ff9a3d;font-size:16px;transition:background .15s}
+footer.tsa-rodape .trf-topo-link:hover .trf-seta{background:#e8740a;color:#10131a}
+@media (max-width:760px){footer.tsa-rodape .trf-links{justify-content:flex-start;gap:10px 20px}footer.tsa-rodape .trf-base{flex-direction:column-reverse;align-items:flex-start}}
