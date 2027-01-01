@@ -19,3 +19,16 @@ button:hover > .tsa-caret{border-top-color:#ff9a3d}
 .menu-tools-panel b,.tsa-site-header .tsa-panel b{grid-column:2;font:700 15px/1.3 'Space Grotesk',system-ui,sans-serif!important;color:#f3f5f8!important}
 .menu-tools-panel small,.tsa-site-header .tsa-panel small{grid-column:2;margin-top:3px!important;font:400 13px/1.45 'Space Grotesk',system-ui,sans-serif!important;color:#9ba6b8!important}
 .menu-tools-panel a:hover::before,.tsa-site-header .tsa-panel a:hover::before{border-color:rgba(232,116,10,.5)}
+/* Itens do menu do topo: mesmo tamanho, peso e fonte em todas as páginas */
+header .menu > a:not(.navbtn),header .menu-tools-toggle,
+.tsa-site-header .tsa-menu > a:not(.tsa-home-link),.tsa-site-header .tsa-drop > button,
+header .navlinks > a:not(.tsa-home-link):not(.nav-cta){font-family:'Space Grotesk',system-ui,sans-serif!important;font-size:13.5px!important;font-weight:600!important;letter-spacing:0!important;white-space:nowrap!important}
+/* Botão "Área do aluno" no topo e ajustes para celular */
+.navbtn svg,.mobile-cta svg{margin-right:0!important}
+.mobile-cta,.navbtn,.tsa-explore{white-space:nowrap!important}
+@media (max-width:560px){
+  a.tsa-marca.grande .tsa-marca-selo{width:42px;height:39px;font-size:19px;letter-spacing:-1.5px}
+  a.tsa-marca.grande .tsa-marca-txt{font-size:10px}
+  a.tsa-marca .tsa-marca-txt small{display:none}
+  .mobile-cta{padding:9px 11px!important;font-size:12px!important}
+}
