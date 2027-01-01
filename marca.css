@@ -32,3 +32,9 @@ header .navlinks > a:not(.tsa-home-link):not(.nav-cta){font-family:'Space Grotes
   a.tsa-marca .tsa-marca-txt small{display:none}
   .mobile-cta{padding:9px 11px!important;font-size:12px!important}
 }
+/* Ícone próprio para "Nossos clientes" (prédio) */
+.menu-tools-panel a.ic-clientes::before,.tsa-site-header .tsa-panel a.ic-clientes::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8740a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V7l8-4v18M19 21V11l-6-4'/%3E%3Cpath d='M9 9v.01M9 12v.01M9 15v.01M9 18v.01'/%3E%3C/svg%3E")}
+/* O menu Treinamentos abre alinhado à direita para não sair da tela; menus altos ganham rolagem */
+.menu-trainings .menu-tools-panel{left:auto!important;right:-18px!important}
+.tsa-site-header .tsa-drop ~ .tsa-drop .tsa-panel{left:auto!important;right:0!important}
+.menu-tools-panel,.tsa-site-header .tsa-panel{max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain}
