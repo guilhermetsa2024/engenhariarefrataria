@@ -12,3 +12,10 @@ a.tsa-marca.grande .tsa-marca-txt small{font-size:9px}
 .tsa-caret{display:inline-block;width:0;height:0;margin-left:7px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #e8740a;transition:transform .2s ease;position:relative;top:-1px}
 [aria-expanded="true"] > .tsa-caret{transform:rotate(180deg)}
 button:hover > .tsa-caret{border-top-color:#ff9a3d}
+/* Menus suspensos (Refratários / Treinamentos): letras maiores, com ícone */
+.menu-tools-panel,.tsa-site-header .tsa-panel{min-width:360px!important;max-width:min(420px,calc(100vw - 32px))!important;padding:10px!important}
+.menu-tools-panel a,.tsa-site-header .tsa-panel a{display:grid!important;grid-template-columns:40px 1fr;column-gap:14px;align-items:center;padding:12px 14px!important;white-space:normal!important;font-size:15px!important}
+.menu-tools-panel a::before,.tsa-site-header .tsa-panel a::before{content:"";grid-row:1 / span 2;width:40px;height:40px;border-radius:50%;background:#1b2535 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8740a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z'/%3E%3Cpath d='M9 13h6M9 17h4'/%3E%3C/svg%3E") center/19px no-repeat;border:1px solid rgba(255,255,255,.08)}
+.menu-tools-panel b,.tsa-site-header .tsa-panel b{grid-column:2;font:700 15px/1.3 'Space Grotesk',system-ui,sans-serif!important;color:#f3f5f8!important}
+.menu-tools-panel small,.tsa-site-header .tsa-panel small{grid-column:2;margin-top:3px!important;font:400 13px/1.45 'Space Grotesk',system-ui,sans-serif!important;color:#9ba6b8!important}
+.menu-tools-panel a:hover::before,.tsa-site-header .tsa-panel a:hover::before{border-color:rgba(232,116,10,.5)}
