@@ -7,3 +7,29 @@
   from = "/calculadora/vida-revestimento/*"
   to = "/calculadora/"
   status = 301
+
+# Domínio tsamateriaisemetalurgia.com.br leva para o endereço principal do site
+# (o login, os vídeos e o contador só funcionam no endereço principal)
+[[redirects]]
+  from = "https://tsamateriaisemetalurgia.com.br/*"
+  to = "https://www.tsametalurgia.com.br/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.tsamateriaisemetalurgia.com.br/*"
+  to = "https://www.tsametalurgia.com.br/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://tsamateriaisemetalurgia.com.br/*"
+  to = "https://www.tsametalurgia.com.br/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.tsamateriaisemetalurgia.com.br/*"
+  to = "https://www.tsametalurgia.com.br/:splat"
+  status = 301
+  force = true
