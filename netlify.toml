@@ -1,3 +1,9 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Calculadora de desgaste foi retirada: links antigos vão para a calculadora de campanhas
+[[redirects]]
+  from = "/calculadora/vida-revestimento/*"
+  to = "/calculadora/"
+  status = 301

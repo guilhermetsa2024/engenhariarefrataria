@@ -7,7 +7,7 @@
 <title>Comparador de Campanhas | Engenharia de Refratários</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<style>
+<style>.btn:disabled{opacity:.45;cursor:not-allowed}
 :root{--bg:#090b11;--panel:#10141e;--raised:#171c28;--text:#ede8e1;--muted:#939db0;--orange:#e8740a;--blue:#4e8bab;--green:#58b58b;--red:#e77a75;--line:rgba(255,255,255,.1)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 'Space Grotesk',sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}header{border-bottom:1px solid var(--line);background:#0e1119}.container{max-width:1250px;margin:auto;padding:0 24px}.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:14px}.brand{font:21px 'DM Serif Display',serif}.brand b{color:var(--orange);font-weight:400}.back{color:var(--muted);text-decoration:none;font-size:13px}.back:hover{color:var(--text)}.hero{padding:46px 0 24px}.eyebrow{font:600 11px 'JetBrains Mono',monospace;color:var(--orange);letter-spacing:.15em;text-transform:uppercase}h1,h2{font-family:'DM Serif Display',serif;font-weight:400;line-height:1.14}h1{font-size:clamp(35px,5vw,56px);margin:10px 0 13px}h2{font-size:29px;margin:0 0 5px}p{margin:0}.sub{color:var(--muted);max-width:810px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 18px}.btn{border:1px solid var(--line);background:var(--raised);color:var(--text);padding:11px 16px;border-radius:9px;font-weight:600}.btn:hover{border-color:var(--orange)}.btn.primary{background:var(--orange);border-color:var(--orange);color:white}.btn.small{font-size:12px;padding:8px 11px}.count{color:var(--muted);font:12px 'JetBrains Mono',monospace;margin-left:auto}.scenario{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px;scroll-margin-top:16px}.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:25px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}.tag{display:inline-block;font:600 11px 'JetBrains Mono',monospace;color:var(--orange);letter-spacing:.1em;margin-bottom:6px}.description{color:var(--muted);font-size:13px}.remove-scenario{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;white-space:nowrap}.remove-scenario:hover{color:var(--red);border-color:var(--red)}label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}input,select{background:var(--raised);border:1px solid var(--line);color:var(--text);padding:10px 11px;border-radius:9px;width:100%;min-width:0;outline:none;font:14px 'JetBrains Mono',monospace}input:focus,select:focus{border-color:var(--orange)}.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 8px}.filters select{font:13px 'Space Grotesk',sans-serif}.class-note{font-size:11px;color:var(--blue);margin-top:5px}.guidance{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:14px 15px;background:#121b27;font-size:12px;line-height:1.6}.guidance h3{margin:0 0 6px;font-size:14px;color:var(--text)}.guidance p+p{margin-top:7px}.guidance b{color:var(--text)}.guidance.critical{border-color:rgba(231,122,117,.42);background:rgba(231,122,117,.055)}.guidance.critical h3{color:var(--red)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}.fields .wide{grid-column:1/-1}.field-note{font-size:11px;color:var(--muted);margin-top:4px}.formula-note{border-left:3px solid var(--blue);padding:10px 13px;background:rgba(78,139,171,.08);border-radius:0 8px 8px 0;color:var(--muted);font-size:12px;margin:12px 0 0}.formula-note b{color:var(--text)}.measures-head{display:grid;grid-template-columns:1fr 1fr 34px;gap:9px}.measure{display:grid;grid-template-columns:1fr 1fr 34px;gap:9px;margin:0 0 8px}.measure button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px}.measure button:hover{color:var(--red);border-color:var(--red)}.input-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.input-actions .btn.primary{flex:1}.error{color:var(--red);font-size:12px;min-height:20px;margin-top:10px}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.result-head h2{font-size:26px}.state{font:600 11px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:7px;background:var(--raised);color:var(--muted)}.state.ok{color:var(--green)}.state.bad{color:var(--red)}.state.warn{color:var(--orange)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--raised);border:1px solid var(--line);border-radius:11px;padding:15px}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font:29px 'DM Serif Display',serif;margin:6px 0 1px;overflow-wrap:anywhere}.metric .note{color:var(--muted);font-size:11px}.metric.feature{border-color:rgba(232,116,10,.35)}.metric.feature .value{color:#ffb86e}.summary{margin-top:13px;background:var(--raised);padding:14px 15px;border-radius:11px;border:1px solid var(--line);font-size:13px}.summary strong{display:block;margin-bottom:3px}.summary.ok strong{color:var(--green)}.summary.bad strong{color:var(--red)}.summary.warn strong{color:var(--orange)}.summary.bad{border-color:rgba(231,122,117,.45);background:rgba(231,122,117,.07)}.metric.feature .value{font-size:32px}.detail{margin-top:12px;color:var(--muted);font-size:12px}.detail b{color:var(--text)}.comparison{margin:30px 0 48px}.comparison .card{padding:30px}.compare-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}.key.life{background:var(--orange)}.key.goal{background:var(--blue)}.chart{display:grid;gap:22px}.chart-row{display:grid;grid-template-columns:160px minmax(0,1fr) 125px;gap:16px;align-items:center}.chart-name{font-weight:600;font-size:14px}.chart-name small{display:block;font-weight:400;color:var(--muted);font-size:11px}.bars{display:grid;gap:7px}.track{height:23px;border-radius:6px;background:#232a39;overflow:hidden;position:relative}.bar{height:100%;min-width:0;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:white;font:600 11px 'JetBrains Mono',monospace;white-space:nowrap;transition:width .25s}.bar.life{background:linear-gradient(90deg,#9b4c13,var(--orange))}.bar.goal{background:linear-gradient(90deg,#345d7a,var(--blue))}.chart-value{text-align:right;font:600 12px 'JetBrains Mono',monospace}.chart-value small{display:block;color:var(--muted);font:11px 'Space Grotesk',sans-serif}.chart-value.positive{color:var(--green)}.chart-value.negative{color:var(--red)}.axis{display:grid;grid-template-columns:160px minmax(0,1fr) 125px;gap:16px;margin-top:13px}.ticks{display:flex;justify-content:space-between;font:10px 'JetBrains Mono',monospace;color:var(--muted)}.footnote{border-top:1px solid var(--line);padding-top:16px;margin-top:23px;color:var(--muted);font-size:12px}.empty{padding:35px 10px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:10px}footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);text-align:center;font-size:12px}
 @media(max-width:940px){.scenario{grid-template-columns:1fr}.chart-row,.axis{grid-template-columns:115px minmax(0,1fr) 100px;gap:9px}}@media(max-width:560px){.container{padding:0 14px}.card{padding:17px}.top .brand{font-size:16px}.back{font-size:11px}.metrics{gap:8px}.metric{padding:11px}.metric .value{font-size:24px}.fields,.filters{gap:8px}.filters{grid-template-columns:1fr}.chart-row{grid-template-columns:1fr;gap:6px}.chart-value{text-align:left}.axis{display:none}.count{width:100%;margin-left:0}.comparison .card{padding:18px}}
@@ -102,12 +102,12 @@ footer .tsa-unified-footer .tsa-icon.li svg{fill:#fff;stroke:none;}
  <div aria-label="Navegação principal TSA" class="tsa-menu" role="navigation"><a class="tsa-home-link" href="../index.html" aria-label="Voltar à página principal">← Página principal</a>
 <div class="tsa-drop tsa-drop-cursos"><button aria-expanded="false" aria-haspopup="true" type="button">Cursos <span class="tsa-caret" aria-hidden="true"></span></button><div class="tsa-panel"><a class="ic-capelo" href="../cursos/engenharia-refratarios/index.html"><b>Engenharia de Refratários</b><small>Formação online · em breve</small></a><a class="ic-lista" href="../index.html#cursos"><b>Todos os cursos</b><small>Próximos lançamentos da TSA</small></a></div></div>
 <div class="tsa-drop tsa-drop-trainings"><button aria-expanded="false" aria-haspopup="true" type="button">Treinamentos <span class="tsa-caret" aria-hidden="true"></span></button><div class="tsa-panel"><a class="ic-treino" href="../treinamentos/refratarios-isostaticos/index.html"><b>Refratários Isostáticos no Lingotamento Contínuo</b><small>Treinamento corporativo</small></a><a class="ic-treino" href="../treinamentos/sinobras-peneiramento/index.html"><b>Peneiramento de Carvão e Minério</b><small>Treinamento corporativo</small></a><a class="ic-treino" href="../treinamentos/sinterizacao-minerio-ferro/index.html"><b>Sinterização de Minério de Ferro</b><small>Programa técnico · turmas sob consulta</small></a><a class="ic-maleta" href="../index.html#servicos"><b>Treinamentos corporativos</b><small>Leve a TSA para a sua empresa</small></a><a class="ic-check" href="../index.html#realizados"><b>Treinamentos já realizados</b><small>Portfólio de capacitações</small></a><a class="ic-camera" href="../index.html#fotos-treinamentos"><b>Galeria de treinamentos</b><small>Registros fotográficos</small></a><a class="ic-clientes" href="../index.html#clientes"><b>Nossos clientes</b><small>Empresas que confiam na TSA</small></a></div></div>
-<div class="tsa-drop tsa-drop-ferramentas"><button aria-expanded="false" aria-haspopup="true" type="button">Ferramentas <span class="tsa-caret" aria-hidden="true"></span></button><div class="tsa-panel"><a class="ic-calc" href="../calculadora/index.html"><b>Calculadora de campanhas</b><small>Estimativa de vida e desgaste</small></a><a class="ic-calc" href="../calculadora/vida-revestimento/index.html"><b>Calculadora de desgaste</b><small>Vida do revestimento</small></a><a class="ic-grafico" href="../analise-curvas/index.html"><b>Análise de curvas</b><small>Avaliação técnica de campanhas</small></a></div></div>
+<div class="tsa-drop tsa-drop-ferramentas"><button aria-expanded="false" aria-haspopup="true" type="button">Ferramentas <span class="tsa-caret" aria-hidden="true"></span></button><div class="tsa-panel"><a class="ic-calc" href="../calculadora/index.html"><b>Calculadora de campanhas</b><small>Estimativa de vida e desgaste</small></a><a class="ic-grafico" href="../analise-curvas/index.html"><b>Análise de curvas</b><small>Avaliação técnica de campanhas</small></a></div></div>
 <a href="../loja-tecnica/index.html">Loja técnica</a>
 </div><a class="tsa-explore" href="/area-do-aluno/"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Área do aluno</a>
  </div></header>
 <main class="container">
-<div class="hero"><div class="eyebrow">Ferramenta técnica · versão de testes</div><h1>Comparador de campanhas refratárias.</h1><p class="sub">Crie simulações independentes por equipamento e região, usando a espessura inicial e uma medição de campanha. Compare a taxa média de desgaste, as corridas adicionais projetadas a partir da medição e as corridas necessárias para alcançar a meta. <strong>Os cenários iniciais são exemplos editáveis.</strong></p><p style="margin:16px 0 0;color:#a9b7c9;font-size:13px">Prefere a ferramenta anterior? <a href="vida-revestimento/index.html" style="color:#f49a3d;text-decoration:underline;text-underline-offset:3px">Abrir calculadora de vida do revestimento →</a></p></div>
+<div class="hero"><div class="eyebrow">Ferramenta técnica · versão de testes</div><h1>Comparador de campanhas refratárias.</h1><p class="sub">Crie simulações independentes por equipamento e região, usando a espessura inicial e uma medição de campanha. Compare a taxa média de desgaste, as corridas adicionais projetadas a partir da medição e as corridas necessárias para alcançar a meta. Comece pela Simulação 1 e adicione outras, até 8, para comparar.</p></div>
 <div class="toolbar"><button class="btn primary" id="addScenario">+ Nova simulação</button><button class="btn" id="calcAll">↻ Calcular todas</button><span class="count" id="scenarioCount"></span></div>
 <div id="scenarios"></div>
 <section class="comparison" id="comparison"><div class="card"><div class="compare-head"><div><div class="tag">COMPARATIVO</div><h2>Potencial restante de cada campanha</h2><p class="description">Barras: corridas adicionais estimadas a partir da medição versus corridas ainda necessárias para a meta. Se a espessura já atingiu o limite, o potencial adicional é zero.</p></div><div class="legend"><span><i class="key life"></i>Corridas adicionais projetadas</span><span><i class="key goal"></i>Corridas para a meta</span></div></div><div class="chart" id="chart"></div><div class="axis" id="axis"></div><p class="footnote">Método: taxa média = (espessura inicial − espessura medida) ÷ vida na medição; corridas adicionais = máximo entre zero e (espessura medida − limite de segurança) ÷ taxa média. Se a medição estiver no limite ou abaixo dele, a ferramenta indica zero corridas adicionais, sem autorizar continuidade operacional. É uma <b>projeção linear baseada em uma única medição</b>, não um ajuste estatístico. A taxa pode mudar ao longo da campanha. O limite deve ser definido conforme o equipamento, a região e o procedimento local; não há limite universal. As orientações por região são sugestões de investigação, não procedimentos de reparo nem autorização de retorno à operação. Use a ferramenta como apoio à análise, nunca como substituto das inspeções e dos critérios de segurança.</p></div></section>
@@ -141,33 +141,19 @@ footer .tsa-unified-footer .tsa-icon.li svg{fill:#fff;stroke:none;}
 <script>
 'use strict';
 // Versão 2: uma medição após a instalação (corrida zero).
-const STORAGE='tsa-comparador-campanhas-regioes-v3';
-const PREVIOUS_STORAGE='tsa-comparador-campanhas-uma-medicao-v2';
-const LEGACY_STORAGE='tsa-comparador-campanhas-v1';
-const initial=[
- {id:1,name:'Panela de Aço · Exemplo',equipment:'PA',region:'linha_escoria',initial:'171',target:'120',measured:'88',measuredLife:'90',limit:'60'},
- {id:2,name:'Panela de Gusa · Exemplo',equipment:'PG',region:'linha_metal',initial:'171',target:'120',measured:'95',measuredLife:'90',limit:'60'}
-];
+const STORAGE='tsa-comparador-campanhas-v4';
+const MAX_SIMS=8;
+const blank=id=>({id,name:`Simulação ${id}`,equipment:'PA',region:'linha_escoria',initial:'',limit:'',measured:'',measuredLife:'',target:''});
 let sims, nextId, outcomes={};
 const $=id=>document.getElementById(id);
 const number=v=>v===''||v===null||v===undefined?NaN:Number(String(v).replace(',','.'));
 const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(sims))}catch(e){}}
-try {
- const saved=JSON.parse(localStorage.getItem(STORAGE))||JSON.parse(localStorage.getItem(PREVIOUS_STORAGE));
- if(Array.isArray(saved)&&saved.length){sims=saved;}
- else {
-  const old=JSON.parse(localStorage.getItem(LEGACY_STORAGE));
-  if(Array.isArray(old)&&old.length){
-   sims=old.map((s,i)=>{
-    const points=(s.points||[]).filter(p=>p.x!==''&&p.y!==''&&Number.isFinite(number(p.x))&&Number.isFinite(number(p.y))).sort((a,b)=>number(a.x)-number(b.x));
-    const first=points[0],last=points[points.length-1];
-    return {id:s.id||i+1,name:s.name||`Simulação ${i+1}`,initial:first&&number(first.x)===0?first.y:'',target:s.target||'120',measured:last&&number(last.x)>0?last.y:'',measuredLife:last&&number(last.x)>0?last.x:'',limit:s.limit||'60'};
-   });
-  }else sims=JSON.parse(JSON.stringify(initial));
- }
-} catch(e){sims=JSON.parse(JSON.stringify(initial));}
+try{const saved=JSON.parse(localStorage.getItem(STORAGE));sims=Array.isArray(saved)&&saved.length?saved.slice(0,MAX_SIMS):[blank(1)];}catch(e){sims=[blank(1)];}
+const isDefaultName=n=>/^Simulação \d+$/.test(String(n||'').trim());
+function renumber(){sims.forEach((s,i)=>{if(!s.name||isDefaultName(s.name))s.name=`Simulação ${i+1}`})}
+renumber();
 const EQUIPMENT_NAMES={PA:'Panela de aço',PG:'Panela de gusa',LD:'Convertedor LD / BOF',OUTRO:'Outro equipamento'};
 const REGIONS={
  PA:[['linha_escoria','Linha de escória'],['linha_metal','Linha de metal'],['sola','Sola / fundo'],['impacto','Região de impacto'],['boca','Boca / borda'],['outra','Outra região']],
@@ -225,7 +211,7 @@ sims=sims.map(s=>{const eq=s.equipment||guessEquipment(s.name)||'PA';return {...
 nextId=Math.max(0,...sims.map(s=>Number(s.id)||0))+1;
 function evaluate(s){
  const E0=number(s.initial),Ef=number(s.measured),N=number(s.measuredLife),L=number(s.limit),goal=number(s.target);
- if([E0,Ef,N,L,goal].some(v=>!Number.isFinite(v)))return {error:'Preencha todos os cinco campos numéricos.'};
+ if([E0,Ef,N,L,goal].some(v=>!Number.isFinite(v)))return {error:'Preencha os cinco campos numéricos.'};
  if(!(E0>0&&Ef>0&&L>0&&N>0&&goal>0))return {error:'Use valores maiores que zero.'};
  if(E0<=Ef)return {error:'A espessura inicial deve ser maior que a espessura medida.'};
  if(E0<=L)return {error:'O limite de segurança deve ser menor que a espessura inicial.'};
@@ -245,10 +231,10 @@ function getScenario(id){return sims.find(s=>s.id===id)}
 function updateFromDOM(id){
  const root=document.querySelector(`[data-scenario="${id}"]`);if(!root)return;
  const s=getScenario(id);if(!s)return;
- s.name=root.querySelector('.name').value||`Simulação ${id}`;
+ s.name=root.querySelector('.name').value||`Simulação ${sims.indexOf(s)+1}`;
  s.equipment=root.querySelector('.equipment').value;
  s.region=root.querySelector('.region').value;
- for(const key of ['initial','target','measured','measuredLife','limit'])s[key]=root.querySelector('.'+key).value;
+ for(const key of ['initial','limit','measured','measuredLife','target'])s[key]=root.querySelector('.'+key).value;
  persist();
 }
 function render(){
@@ -257,8 +243,8 @@ function render(){
   const el=document.createElement('div');el.className='scenario';el.dataset.scenario=s.id;
   el.innerHTML=`
   <section class="card">
-   <div class="card-head"><div><div class="tag">CENÁRIO ${index+1}</div><h2>Simulação ${index+1}</h2><p class="description">Uma medição por campanha, além da espessura inicial.</p></div><button class="remove-scenario" type="button">Excluir</button></div>
-   <label>Identificação da simulação</label><input class="name" maxlength="65" value="${esc(s.name)}" placeholder="Ex.: PA 01 · Material A">
+   <div class="card-head"><div><div class="tag">CENÁRIO ${index+1}</div><h2>Simulação ${index+1}</h2><p class="description">Uma medição por campanha, além da espessura inicial.</p></div>${sims.length>1?'<button class="remove-scenario" type="button">Excluir</button>':''}</div>
+   <label>Identificação da simulação</label><input class="name" maxlength="65" value="${esc(s.name)}" placeholder="Simulação ${index+1}">
    <div class="filters">
     <div><label>Tipo de equipamento</label><select class="equipment">
       <option value="PA" ${s.equipment==='PA'?'selected':''}>Panela de aço (PA)</option>
@@ -272,10 +258,10 @@ function render(){
    <div class="class-note">Classificação: <b class="equipment-detected"></b></div>
    <div class="fields">
     <div><label>1. Espessura inicial (mm)</label><input class="initial" type="number" min="0.01" step="any" value="${esc(s.initial)}"><div class="field-note">Revestimento novo, corrida 0</div></div>
-    <div><label>2. Meta (corridas)</label><input class="target" type="number" min="1" step="1" value="${esc(s.target)}"><div class="field-note">Vida desejada da campanha</div></div>
-    <div><label>3. Espessura final — medição (mm)</label><input class="measured" type="number" min="0.01" step="any" value="${esc(s.measured)}"><div class="field-note">Espessura residual medida</div></div>
+    <div><label>2. Limite de segurança (mm)</label><input class="limit" type="number" min="0.01" step="any" value="${esc(s.limit)}"><div class="field-note">Conforme equipamento, região e procedimento local</div></div>
+    <div><label>3. Espessura medida na campanha (mm)</label><input class="measured" type="number" min="0.01" step="any" value="${esc(s.measured)}"><div class="field-note">Espessura residual medida</div></div>
     <div><label>4. Vida da medição (corridas)</label><input class="measuredLife" type="number" min="1" step="1" value="${esc(s.measuredLife)}"><div class="field-note">Em qual corrida foi medida?</div></div>
-    <div class="wide"><label>5. Limite de segurança (mm)</label><input class="limit" type="number" min="0.01" step="any" value="${esc(s.limit)}"><div class="field-note">Defina conforme o equipamento, região e procedimento local</div></div>
+    <div class="wide"><label>5. Meta (corridas)</label><input class="target" type="number" min="1" step="1" value="${esc(s.target)}"><div class="field-note">Vida desejada da campanha</div></div>
    </div>
    <p class="formula-note">Taxa média = <b>(espessura inicial − espessura medida) ÷ vida da medição</b>.</p>
    <div class="input-actions"><button class="btn primary small run" type="button">Calcular simulação</button></div>
@@ -307,11 +293,11 @@ function render(){
   equipSelect.addEventListener('change',()=>{refreshRegions();el.querySelector('.limit').value='';updateFromDOM(s.id);recalculate(s.id)});
   regionSelect.addEventListener('change',()=>{el.querySelector('.limit').value='';updateFromDOM(s.id);recalculate(s.id)});
   el.querySelector('.run').onclick=()=>{updateFromDOM(s.id);recalculate(s.id)};
-  el.querySelector('.remove-scenario').onclick=()=>{if(sims.length<=1){alert('Mantenha pelo menos uma simulação.');return}if(!confirm(`Excluir ${s.name}?`))return;sims=sims.filter(v=>v.id!==s.id);delete outcomes[s.id];persist();render()};
+  const rm=el.querySelector('.remove-scenario');if(rm)rm.onclick=()=>{if(sims.length<=1){alert('Mantenha pelo menos uma simulação.');return}if(!confirm(`Excluir ${s.name}?`))return;sims=sims.filter(v=>v.id!==s.id);delete outcomes[s.id];renumber();persist();render()};
   el.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{if(inp.classList.contains('name')&&equipSelect.value==='AUTO')refreshRegions();updateFromDOM(s.id);recalculate(s.id)}));
   holder.appendChild(el);
  });
- $('scenarioCount').textContent=`${sims.length} simulação(ões)`;
+ $('scenarioCount').textContent=`${sims.length} de ${MAX_SIMS} simulações`;const add=$('addScenario');add.disabled=sims.length>=MAX_SIMS;add.title=add.disabled?'Limite de 8 simulações':'';
  sims.forEach(s=>recalculate(s.id,false));drawComparison();
 }
 function recalculate(id,redraw=true){
@@ -370,9 +356,9 @@ function drawComparison(){
  axis.innerHTML=`<span></span><div class="ticks"><span>0</span><span>${fmt(max/4,0)}</span><span>${fmt(max/2,0)}</span><span>${fmt(3*max/4,0)}</span><span>${fmt(max,0)} corridas</span></div><span></span>`;
 }
 $('addScenario').onclick=()=>{
- const id=nextId++;
- sims.push({id,name:`Simulação ${sims.length+1}`,equipment:'PA',region:'linha_escoria',initial:'',target:'120',measured:'',measuredLife:'',limit:''});
- persist();render();document.querySelector(`[data-scenario="${id}"]`).scrollIntoView({behavior:'smooth',block:'start'});
+ if(sims.length>=MAX_SIMS)return;
+ const id=nextId++;const n=blank(sims.length+1);n.id=id;
+ sims.push(n);persist();render();document.querySelector(`[data-scenario="${id}"]`).scrollIntoView({behavior:'smooth',block:'start'});
 };
 $('calcAll').onclick=()=>{sims.forEach(s=>updateFromDOM(s.id));sims.forEach(s=>recalculate(s.id,false));drawComparison()};
 render();
