@@ -77,15 +77,23 @@ document.getElementById("f-excluir").onsubmit = (ev) => { ev.preventDefault(); o
   location.replace("index.html?conta=excluida");
 }); };
 
-// ── Minha conta: três seções no menu lateral (Perfil, Preferências, Privacidade e dados) ──
-const TELAS = { perfil: "Perfil", preferencias: "Preferências", privacidade: "Privacidade e dados" };
+// ── Minha conta (Perfil, Privacidade e dados, Central de ajuda) e Preferências (tela própria) ──
+const TELAS = { perfil: "Perfil", privacidade: "Privacidade e dados", ajuda: "Central de ajuda", preferencias: "Preferências" };
 function irTela() {
   let t = location.hash.slice(1);
   if (t === "dados") t = "privacidade"; // endereço antigo
   if (!TELAS[t]) t = "perfil";
+  const pref = t === "preferencias";
   for (const k of Object.keys(TELAS)) document.getElementById("tela-" + k).hidden = k !== t;
+  document.querySelector(".cfg-menu").hidden = pref;
+  document.querySelector(".cfg").classList.toggle("cfg-sozinha", pref);
+  document.getElementById("hero-tit").textContent = pref ? "Preferências" : "Minha conta";
+  document.getElementById("hero-sub").textContent = pref
+    ? "Ajuste a leitura da área do aluno do jeito mais confortável para você. As escolhas valem neste aparelho."
+    : "Seu perfil, o controle dos seus dados e a ajuda da plataforma em um só lugar.";
   document.querySelectorAll(".cfg-menu a").forEach((a) => (a.dataset.tela === t ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  document.title = `${TELAS[t]} · Minha conta | Área do Aluno TSA`;
+  document.title = (pref ? "Preferências" : `${TELAS[t]} · Minha conta`) + " | Área do Aluno TSA";
+  scrollTo(0, 0);
 }
 irTela();
 addEventListener("hashchange", irTela);
