@@ -96,7 +96,7 @@ export async function baixarDadosEmPDF(dados) {
   for (let i = 1; i <= total; i++) {
     doc.setPage(i);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...cinza);
-    doc.text(`${dados.controlador || "TSA Materiais & Metalurgia"} · CNPJ 69.868.826/0001-73`, M, 290);
+    doc.text(`${dados.controlador || "TSA Materiais & Metalurgia"}`, M, 290);
     doc.text(`Página ${i} de ${total}`, 210 - M, 290, { align: "right" });
   }
   doc.save(`meus-dados-tsa-${new Date().toISOString().slice(0, 10)}.pdf`);

@@ -9,6 +9,7 @@
 // Regra: cada "id" de aula precisa ser único e igual ao "aula_id"
 // cadastrado na tabela aulas_video.
 // "resumo" aparece embaixo do vídeo e na lista de aulas.
+// "area" (em cada módulo): área de conhecimento, usada nos gráficos do painel do aluno.
 // "materiais": arquivos para baixar. O "arquivo" é o caminho no bucket privado
 // "materiais" do Supabase Storage, sempre começando pelo slug do curso.
 
@@ -21,7 +22,7 @@ export const CATALOGO = [
     capa: "linear-gradient(135deg,#3a1a05 0%,#e8740a 120%)",
     modulos: [
       {
-        titulo: "Módulo 1 · Fundamentos",
+        titulo: "Módulo 1 · Fundamentos", area: "Fundamentos de materiais",
         aulas: [
           { id: "er-01", titulo: "Boas-vindas e como usar o curso", duracao: "06:10",
             resumo: "Como o curso está organizado, como acompanhar seu progresso e como tirar dúvidas ao longo das aulas.",
@@ -34,7 +35,7 @@ export const CATALOGO = [
         ],
       },
       {
-        titulo: "Módulo 2 · Propriedades e ensaios",
+        titulo: "Módulo 2 · Propriedades e ensaios", area: "Propriedades e ensaios",
         aulas: [
           { id: "er-04", titulo: "Propriedades físicas e termomecânicas", duracao: "21:30",
             resumo: "Densidade, porosidade, resistência mecânica a quente e refratariedade sob carga: o que cada ensaio informa.",
@@ -44,7 +45,7 @@ export const CATALOGO = [
         ],
       },
       {
-        titulo: "Módulo 3 · Aplicação na siderurgia",
+        titulo: "Módulo 3 · Aplicação na siderurgia", area: "Aplicação na aciaria",
         aulas: [
           { id: "er-06", titulo: "Revestimento de panelas", duracao: "29:50",
             resumo: "Zonas de uma panela de aço, escolha do revestimento por região e cuidados de montagem e aquecimento.",
@@ -63,7 +64,7 @@ export const CATALOGO = [
     capa: "linear-gradient(135deg,#0d1a24 0%,#4e8bab 120%)",
     modulos: [
       {
-        titulo: "Módulo 1 · Peças e funções",
+        titulo: "Módulo 1 · Peças e funções", area: "Lingotamento contínuo",
         aulas: [
           { id: "ri-01", titulo: "Visão geral do sistema de controle de fluxo", duracao: "15:00",
             resumo: "Visão geral do controle de fluxo do aço no lingotamento contínuo e o papel de cada peça isostática.",
@@ -73,7 +74,7 @@ export const CATALOGO = [
         ],
       },
       {
-        titulo: "Módulo 2 · Falhas e desempenho",
+        titulo: "Módulo 2 · Falhas e desempenho", area: "Análise de falhas",
         aulas: [
           { id: "ri-03", titulo: "Clogging e erosão", duracao: "27:10",
             resumo: "Por que ocorre o clogging, como a erosão se desenvolve e quais práticas operacionais ajudam a evitar." },

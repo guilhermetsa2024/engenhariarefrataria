@@ -1,15 +1,17 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, minhasMatriculas, aulasConcluidas, ultimaAula, ultimoAcesso, linkDoMaterial, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, minhasMatriculas, historicoAulas, aulasAbertas, ultimaAula, ultimoAcesso, linkDoMaterial, esc, iniciais } from "./app.js";
 import { CATALOGO, acharCurso, aulasDoCurso } from "./catalogo.js";
 import { CONFIG } from "./config.js";
+import { montarDesempenho, montarSemana, carregarEstudo } from "./painel-desempenho.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
 const pn = u.nome.split(" ")[0];
 document.getElementById("ola").textContent = `Olá, ${pn.charAt(0).toUpperCase() + pn.slice(1)}!`;
-document.getElementById("avatar").textContent = u.nome.slice(0, 2);
+document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
 
-const [mats, feitas] = await Promise.all([minhasMatriculas(), aulasConcluidas()]);
+const [mats, historico] = await Promise.all([minhasMatriculas(), historicoAulas(), carregarEstudo()]);
+const feitas = new Set(historico.map((h) => h.aula));
 const matDe = (slug) => (mats === null ? { curso: slug, expira_em: null } : mats.find((m) => m.curso === slug) || null);
 const liberado = (c) => !!matDe(c.slug);
 const fmtData = (iso) => new Date(iso).toLocaleDateString("pt-BR");
@@ -54,10 +56,15 @@ const meus = CATALOGO.filter(liberado), outros = CATALOGO.filter((c) => !liberad
   </div>`;
 })();
 
-// ── Resumo ──
+// ── Meu desempenho (gráficos) ──
+montarDesempenho(document.getElementById("desempenho"), { cursos: meus, historico, abertas: aulasAbertas() });
+if (meus.length) montarSemana(document.getElementById("semana-estudo"));
+
+// ── Resumo (substituído pelo painel de desempenho; fica só o aviso de vencimento) ──
 (function resumo() {
   const el = document.getElementById("resumo");
-  if (!meus.length) { el.hidden = true; return; }
+  el.hidden = true;
+  if (el.hidden || !meus.length) return;
   let n = 0, total = 0, concluidos = 0;
   meus.forEach((c) => { const p = progresso(c); n += p.n; total += p.total; if (p.pct === 100) concluidos += 1; });
   const pctGeral = total ? Math.round((n / total) * 100) : 0;
