@@ -7,7 +7,7 @@ rules_version = '2';
 //   perfis/{uid}               nome, e-mail e aceite dos termos (o aluno cria no cadastro e corrige o nome)
 //   matriculas/{uid}__{curso}  quem tem acesso a qual curso (só o administrador grava)
 //   progresso/{uid}__{aula}    aulas concluídas (cada aluno grava só as próprias)
-//   estudo/{uid}__{AAAA-MM-DD} calendário de estudo: minutos de aula no dia e marcação manual
+//   estudo/{uid}__{AAAA-MM-DD} calendário de estudo: minutos de aula no dia (check-in automático)
 //   admins/{uid}               quem é administrador (só você cria, pelo console)
 //   aulas_video/{aula}         aula → vídeo no Bunny (só o servidor lê)
 //   sessoes/{uid}              sessão mais recente (só o servidor lê e grava)
@@ -74,11 +74,10 @@ service cloud.firestore {
       allow read: if (verificado() && resource.data.user_id == request.auth.uid) || admin();
       allow create, update: if verificado()
         && request.resource.data.user_id == request.auth.uid
-        && request.resource.data.keys().hasOnly(['user_id', 'dia', 'min', 'manual'])
+        && request.resource.data.keys().hasOnly(['user_id', 'dia', 'min'])
         && request.resource.data.dia is string
         && request.resource.data.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && (!('min' in request.resource.data) || (request.resource.data.min is number && request.resource.data.min >= 0 && request.resource.data.min <= 1440))
-        && (!('manual' in request.resource.data) || request.resource.data.manual is bool)
         && id == request.auth.uid + '__' + request.resource.data.dia;
       allow delete: if verificado() && resource.data.user_id == request.auth.uid;
     }

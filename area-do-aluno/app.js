@@ -282,8 +282,8 @@ export async function historicoAulas() {
 }
 
 // ── Calendário de estudo ──
-// { "AAAA-MM-DD": { min: minutos com a aula aberta, manual: true se o aluno marcou o dia } }
-// Dia conta como estudado com 5+ minutos de aula (automático) ou marcado à mão.
+// { "AAAA-MM-DD": { min: minutos com a aula aberta no dia } }
+// O dia conta como estudado com 5+ minutos de aula (check-in automático).
 export const MIN_ESTUDO = 5;
 export const diaLocal = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 // Lê os dias do servidor (Firebase) e junta com os minutos ainda não enviados deste aparelho.
@@ -293,8 +293,8 @@ export async function diasDeEstudo() {
     if (Object.keys(cache).length) return cache;
     // demonstração: dias de exemplo nos últimos ~45 dias
     const ex = {}, agora = Date.now();
-    [[1, 24], [2, 12], [3, 0, true], [5, 31], [6, 8], [8, 19], [9, 3], [12, 42], [13, 0, true], [15, 17], [16, 26], [19, 11], [22, 35], [23, 9], [27, 14], [30, 22], [33, 18], [36, 6], [40, 29]]
-      .forEach(([d, min, manual]) => { ex[diaLocal(agora - d * 86400000)] = { min, manual: !!manual }; });
+    [[1, 24], [2, 12], [3, 7], [5, 31], [6, 8], [8, 19], [9, 3], [12, 42], [13, 9], [15, 17], [16, 26], [19, 11], [22, 35], [23, 9], [27, 14], [30, 22], [33, 18], [36, 6], [40, 29]]
+      .forEach(([d, min]) => { ex[diaLocal(agora - d * 86400000)] = { min }; });
     Object.defineProperty(ex, "exemplo", { value: true });
     return ex;
   }
@@ -302,9 +302,9 @@ export async function diasDeEstudo() {
     const { auth, db } = await fb();
     const snap = await db.collection("estudo").where("user_id", "==", auth.currentUser.uid).get();
     const dados = {};
-    snap.docs.forEach((d) => { const v = d.data(); dados[v.dia] = { min: Number(v.min) || 0, manual: !!v.manual }; });
+    snap.docs.forEach((d) => { const v = d.data(); dados[v.dia] = { min: Number(v.min) || 0 }; });
     for (const [dia, min] of Object.entries(local.get("tsa_estudo_pend", {}))) {
-      dados[dia] = dados[dia] || { min: 0, manual: false }; dados[dia].min += min;
+      dados[dia] = dados[dia] || { min: 0 }; dados[dia].min += min;
     }
     local.set("tsa_estudo", dados);
     return dados;
@@ -315,7 +315,7 @@ export async function diasDeEstudo() {
 export function registrarMinutos(min) {
   const k = diaLocal();
   const dados = local.get("tsa_estudo", {});
-  dados[k] = dados[k] || { min: 0, manual: false };
+  dados[k] = dados[k] || { min: 0 };
   dados[k].min = Math.round((dados[k].min + min) * 10) / 10;
   local.set("tsa_estudo", dados);
   if (MODO_DEMO) return;
@@ -344,20 +344,6 @@ export async function enviarMinutos() {
     local.set("tsa_estudo_pend", resto);
   } catch { /* tenta de novo no próximo envio */ }
   finally { enviando = false; }
-}
-
-// O aluno marca (ou desmarca) à mão que estudou num dia que já passou.
-export async function marcarDiaManual(dia, marcado) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia > diaLocal()) throw new Error("Só dá para marcar hoje ou dias que já passaram.");
-  const dados = local.get("tsa_estudo", {});
-  dados[dia] = dados[dia] || { min: 0, manual: false };
-  dados[dia].manual = marcado;
-  local.set("tsa_estudo", dados);
-  if (MODO_DEMO) return;
-  const { auth, db } = await fb();
-  const uid = auth.currentUser.uid;
-  try { await db.doc(`estudo/${uid}__${dia}`).set({ user_id: uid, dia, manual: marcado }, { merge: true }); }
-  catch (e) { throw new Error(traduzErro(e)); }
 }
 
 // Aulas que o aluno já abriu neste navegador (para "em andamento")
@@ -470,7 +456,7 @@ export async function exportarMeusDados() {
       matriculas = (await demo.listar("matriculas")).filter((m) => m.aluno === u.id).map((m) => ({ curso: m.curso, expira_em: m.expira_em || null, criado_em: m.criado_em || null }));
       progresso = (await demo.listar("progresso")).filter((p) => p.aluno === u.id).map((p) => ({ aula: p.aula, concluida_em: p.concluida_em || null }));
     }
-    estudo = Object.entries(local.get("tsa_estudo", {})).map(([dia, v]) => ({ dia, minutos: v.min, marcado_a_mao: v.manual }));
+    estudo = Object.entries(local.get("tsa_estudo", {})).map(([dia, v]) => ({ dia, minutos: v.min }));
   } else {
     const { auth, db } = await fb();
     const uid = auth.currentUser.uid;
@@ -480,7 +466,7 @@ export async function exportarMeusDados() {
         db.collection("progresso").where("user_id", "==", uid).get(),
         db.collection("estudo").where("user_id", "==", uid).get(),
       ]);
-      estudo = es.docs.map((d) => d.data()).map((e) => ({ dia: e.dia, minutos: Number(e.min) || 0, marcado_a_mao: !!e.manual }));
+      estudo = es.docs.map((d) => d.data()).map((e) => ({ dia: e.dia, minutos: Number(e.min) || 0 }));
       matriculas = mt.docs.map((d) => d.data()).map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em)?.toISOString() || null, criado_em: paraData(m.criado_em)?.toISOString() || null }));
       progresso = pg.docs.map((d) => d.data()).map((p) => ({ aula: p.aula, concluida_em: paraData(p.concluida_em)?.toISOString() || null }));
     } catch (e) { throw new Error(traduzErro(e)); }

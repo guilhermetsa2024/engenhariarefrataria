@@ -1,7 +1,7 @@
 // Painel "Meu desempenho" da área do aluno: números, anel de progresso,
 // calendário de estudo, áreas de conhecimento e progresso por curso.
 // Tudo é calculado no navegador a partir do catálogo e das aulas concluídas.
-import { esc, diasDeEstudo, marcarDiaManual, diaLocal, MIN_ESTUDO } from "./app.js";
+import { esc, diasDeEstudo, diaLocal, MIN_ESTUDO } from "./app.js";
 
 const DIA = 86400000;
 const seg = (d) => { const [m, s] = String(d || "0:0").split(":").map(Number); return (m || 0) * 60 + (s || 0); };
@@ -12,19 +12,10 @@ const CORES = { feita: "#e8740a", andamento: "#4e8bab", falta: "rgba(255,255,255
 // Dias de estudo (calendário), carregados uma vez por carregarEstudo()
 let ESTUDO = {};
 export async function carregarEstudo() { ESTUDO = await diasDeEstudo(); }
-const estudouDia = (k) => { const d = ESTUDO[k]; return !!d && (d.min >= MIN_ESTUDO || d.manual); };
+// o dia conta como estudado só com 5+ minutos de aula (check-in automático)
+const estudouDia = (k) => { const d = ESTUDO[k]; return !!d && d.min >= MIN_ESTUDO; };
 const autoDia = (k) => { const d = ESTUDO[k]; return !!d && d.min >= MIN_ESTUDO; };
-// Marca/desmarca à mão e redesenha a faixa da semana e o calendário do mês (se aberto)
 let redesenhar = [];
-async function alternarDia(k) {
-  const d = ESTUDO[k] || { min: 0, manual: false };
-  const novo = !d.manual;
-  try {
-    if (!ESTUDO.exemplo) await marcarDiaManual(k, novo);
-    ESTUDO[k] = { ...d, manual: novo };
-  } catch (e) { alert(e.message); return; }
-  redesenhar.forEach((f) => f());
-}
 
 export function montarDesempenho(el, { cursos, historico, abertas }) {
   const datas = new Map(historico.map((h) => [h.aula, h.concluida_em ? new Date(h.concluida_em).getTime() : null]));
@@ -44,6 +35,8 @@ export function montarDesempenho(el, { cursos, historico, abertas }) {
   const semana = tempos.filter((t) => t > agora - 7 * DIA).length, semanaAnt = tempos.filter((t) => t <= agora - 7 * DIA && t > agora - 14 * DIA).length;
   // dias seguidos com pelo menos uma aula concluída (até hoje ou ontem)
 
+  // no quadro por curso, só os que estão em andamento (concluídos e não iniciados ficam em "Meus cursos")
+  const andamento = cursos.filter((c) => { const au = c.modulos.flatMap((m) => m.aulas); const f = au.filter(feita).length; return f > 0 && f < au.length; });
   const kpi = (t, v, sub, extra = "") => `<div class="dp-kpi ${extra}"><span>${t}</span><b>${v}</b><em>${sub}</em></div>`;
   const varSem = semanaAnt ? (semana === semanaAnt ? "igual à semana anterior" : semana > semanaAnt ? `▲ ${semana - semanaAnt} a mais que a semana anterior` : `▼ ${semanaAnt - semana} a menos que a semana anterior`) : semana ? "ótimo começo" : "nenhuma ainda";
 
@@ -76,8 +69,9 @@ export function montarDesempenho(el, { cursos, historico, abertas }) {
         ${areas(aulas, feita)}
       </div>
       <div class="dp-bloco">
-        <h3>Por curso</h3>
-        <div class="dp-cursos">${cursos.map((c) => cursoLinha(c, feita, abertas)).join("")}</div>
+        <h3>Cursos em andamento <small>${andamento.length}</small></h3>
+        <div class="dp-cursos">${(andamento.length ? andamento : cursos).slice(0, 4).map((c) => cursoLinha(c, feita, abertas)).join("")}</div>
+        ${andamento.length > 4 ? `<p class="dp-dica">E mais ${andamento.length - 4}. Veja todos em Meus cursos.</p>` : ""}
       </div>
     </div>`;
   const caixa = el.querySelector("#dp-agenda");
@@ -140,16 +134,14 @@ function agenda(box, tempos) {
     if (reg && typeof reg === "object") minMes += reg.min || 0;
     if (estudou(k)) {
       nEst += 1; seq += 1; maiorSeq = Math.max(maiorSeq, seq);
-      cls = auto(k) ? "ok" : "ok manual"; ic = "✓";
-      dica = auto(k) ? `${Math.round(reg.min)} min de aula · check-in automático` : `Marcado por você${reg.min ? ` · ${Math.round(reg.min)} min de aula` : ""}`;
+      cls = "ok"; ic = "✓";
+      dica = `${Math.round(reg.min)} min de aula`;
     } else if (k > hoje) { cls = "futuro"; dica = ""; }
     else if (k === hoje) { cls = "hoje"; dica = `Hoje · ${reg && reg.min ? `${Math.round(reg.min)} de ${MIN_ESTUDO} min` : "ainda sem aula"}`; seq = seq; }
     else if (k < inicio) { cls = "antes"; dica = ""; seq = 0; }
     else { cls = "faltou"; ic = "✕"; dica = "Sem estudo neste dia"; seq = 0; }
     if (k === hoje) cls += " e-hoje";
-    const clicavel = k <= hoje && !auto(k);
-    cel += `<button type="button" class="dp-dia ${cls}" data-k="${k}" ${clicavel ? "" : "disabled"} title="${esc(dica + (clicavel ? (estudou(k) ? " · toque para desmarcar" : " · toque para marcar que estudou") : ""))}">
-      <span class="n">${d}</span>${ic ? `<span class="ic">${ic}</span>` : ""}</button>`;
+    cel += `<span class="dp-dia ${cls}" title="${esc(dica)}"><span class="n">${d}</span>${ic ? `<span class="ic">${ic}</span>` : ""}</span>`;
   }
   const pctMes = nPass ? Math.round((nEst / nPass) * 100) : 0;
   const h = Math.floor(minMes / 60), mm = Math.round(minMes % 60);
@@ -167,11 +159,10 @@ function agenda(box, tempos) {
         <div class="dp-semana"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
         <div class="dp-mes">${cel}</div>
         <div class="dp-agenda-leg">
-          <span><i class="ok">✓</i>Assistiu ${MIN_ESTUDO}+ min (automático)</span>
-          <span><i class="ok manual">✓</i>Marcado por você</span>
+          <span><i class="ok">✓</i>Assistiu ${MIN_ESTUDO} min ou mais de aula</span>
           <span><i class="faltou">✕</i>Não estudou</span>
         </div>
-        <p class="dp-dica">Toque num dia que já passou para marcar que estudou (por exemplo, lendo a apostila).</p>
+        <p class="dp-dica">O check-in é automático: fica marcado quando você passa ${MIN_ESTUDO} minutos numa aula.</p>
       </div>
       <div class="dp-ritmo">
         <div><b>${nEst}</b><span>dias estudados em ${MESES[m].toLowerCase()}</span></div>
@@ -191,10 +182,6 @@ function agenda(box, tempos) {
   selM.onchange = () => ir(Number(selM.value), Number(selA.value));
   selA.onchange = () => ir(Number(selM.value), Number(selA.value));
   box.querySelectorAll(".dp-nav").forEach((b) => (b.onclick = () => ir(m + Number(b.dataset.d), a)));
-  box.querySelector(".dp-mes").addEventListener("click", (e) => {
-    const b = e.target.closest(".dp-dia[data-k]:not([disabled])"); if (!b) return;
-    alternarDia(b.dataset.k);
-  });
 }
 
 function areas(aulas, feita) {
@@ -269,11 +256,12 @@ export function montarSemana(el) {
   while (i < 7) {
     if (ok(dias[i].k)) {
       let j = i; while (j + 1 < 7 && ok(dias[j + 1].k)) j += 1;
-      bolas += `<div class="sm-pilula" style="grid-column:${i + 1} / ${j + 2}">${dias.slice(i, j + 1).map((d) => `<button type="button" class="sm-ck ${estudo[d.k].min >= MIN_ESTUDO ? "" : "manual"}" data-k="${d.k}" title="${estudo[d.k].min >= MIN_ESTUDO ? `${Math.round(estudo[d.k].min)} min de aula` : "Marcado por você · toque para desmarcar"}" ${estudo[d.k].min >= MIN_ESTUDO ? "disabled" : ""}>✓</button>`).join("")}</div>`;
+      bolas += `<div class="sm-pilula" style="grid-column:${i + 1} / ${j + 2}">${dias.slice(i, j + 1).map((d) => `<span class="sm-ck" title="${Math.round(estudo[d.k].min)} min de aula">✓</span>`).join("")}</div>`;
       i = j + 1;
     } else {
       const d = dias[i], fut = d.k > hoje;
-      bolas += `<button type="button" class="sm-bola ${d.k === hoje ? "hoje" : ""} ${fut ? "fut" : ""}" data-k="${d.k}" ${fut ? "disabled" : ""} title="${fut ? "" : "Toque para marcar que estudou"}" style="grid-column:${i + 1}">${d.n}</button>`;
+      const min = estudo[d.k] ? Math.round(estudo[d.k].min) : 0;
+      bolas += `<span class="sm-bola ${d.k === hoje ? "hoje" : ""} ${fut ? "fut" : ""}" title="${d.k === hoje ? `Hoje: ${min} de ${MIN_ESTUDO} min para o check-in` : ""}" style="grid-column:${i + 1}">${d.n}</span>`;
       i += 1;
     }
   }
@@ -289,8 +277,4 @@ export function montarSemana(el) {
       <p class="sm-rodape">${semana ? `${semana} dia${semana === 1 ? "" : "s"} de estudo nesta semana` : "Assista 5 minutos de aula para fazer o check-in de hoje"}${exemplo ? " · exemplo" : ""} · <button type="button" class="sm-link">Ver calendário do mês ›</button></p>
     </div></div>`;
   el.querySelector(".sm-link").onclick = () => abrirAgenda();
-  el.querySelector(".sm-bolas").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-k]:not([disabled])"); if (!b) return;
-    alternarDia(b.dataset.k);
-  });
 }
