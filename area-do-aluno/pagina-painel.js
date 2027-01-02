@@ -1,4 +1,5 @@
 import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, minhasMatriculas, historicoAulas, aulasAbertas, ultimaAula, ultimoAcesso, linkDoMaterial, esc, iniciais } from "./app.js";
+import { montarMenuConta } from "./menu-conta.js";
 import { CATALOGO, acharCurso, aulasDoCurso } from "./catalogo.js";
 import { CONFIG } from "./config.js";
 import { montarDesempenho, montarSemana, carregarEstudo } from "./painel-desempenho.js";
@@ -9,6 +10,7 @@ const pn = u.nome.split(" ")[0];
 document.getElementById("ola").textContent = `Olá, ${pn.charAt(0).toUpperCase() + pn.slice(1)}!`;
 document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
+montarMenuConta(u);
 
 const [mats, historico] = await Promise.all([minhasMatriculas(), historicoAulas(), carregarEstudo()]);
 const feitas = new Set(historico.map((h) => h.aula));
@@ -211,9 +213,4 @@ if (!meus.length) document.getElementById("ola-sub").textContent = "Seu cadastro
   });
 })();
 
-// Link para a administração, só para quem é administrador
-if (!MODO_DEMO && (await souAdmin())) {
-  const a = document.createElement("a");
-  a.href = "admin.html"; a.textContent = "Administração";
-  document.querySelector(".topo nav").prepend(a);
-}
+// (o link da Administração fica no menu do avatar)
