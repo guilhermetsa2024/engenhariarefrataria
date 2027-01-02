@@ -92,14 +92,26 @@ addEventListener("hashchange", () => { irTela(); scrollTo(0, 0); });
 const TAMANHOS = [["pequeno", "Pequeno", 90], ["normal", "Padrão", 100], ["grande", "Grande", 112], ["maior", "Muito grande", 125]];
 function desenharPreferencias() {
   const p = window.TSA_PREF.ler();
-  const fonte = document.getElementById("pref-fonte");
-  fonte.innerHTML = TAMANHOS.map(([k, nome, pct]) => `<button type="button" role="radio" aria-checked="${p.texto === k}" data-texto="${k}">
-      <span class="pf-aa" style="font-size:${Math.round(15 * pct / 100)}px">Aa</span><b>${nome}</b><small>${pct}%</small></button>`).join("");
-  fonte.querySelectorAll("[data-texto]").forEach((b) => (b.onclick = () => window.TSA_PREF.mudar({ texto: b.dataset.texto })));
-  const extra = document.getElementById("pref-extra");
-  extra.innerHTML = `
-    <div class="pref-linha" style="border-top:0;padding-top:4px"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
-  ligarAparencia(extra, desenharPreferencias);
+  const i = Math.max(0, TAMANHOS.findIndex(([k]) => k === p.texto));
+  const controleTexto = `<div class="cfg-seg" role="radiogroup" aria-label="Tamanho do texto">${TAMANHOS.map(([k, nome], n) => `<button type="button" role="radio" aria-checked="${n === i}" data-texto="${k}" title="${nome}"><span style="font-size:${[12, 14, 16.5, 19][n]}px">A</span></button>`).join("")}</div>
+       <span class="cfg-valor">${TAMANHOS[i][1]} · ${TAMANHOS[i][2]}%</span>`;
+  const lista = document.getElementById("cfg-lista");
+  lista.innerHTML = `
+    <div class="cfg-linha cfg-pilha">
+      <div class="cfg-rot"><b>Tamanho do texto</b><small>Aumenta letras, botões e espaços na mesma proporção.</small></div>
+      <div class="cfg-ctl">${controleTexto}</div>
+    </div>
+    <div class="cfg-linha">
+      <div class="cfg-rot"><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>
+      <div class="cfg-ctl">${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item cfg-chave"')}</div>
+    </div>
+    <div class="cfg-linha cfg-rodape">
+      <div class="cfg-rot"><small>Voltar tudo ao padrão da plataforma.</small></div>
+      <div class="cfg-ctl"><button type="button" class="btn sec cfg-reset" ${i === 1 && !p.contraste ? "disabled" : ""}>Restaurar padrão</button></div>
+    </div>`;
+  lista.querySelectorAll("[data-texto]").forEach((b) => (b.onclick = () => window.TSA_PREF.mudar({ texto: b.dataset.texto })));
+  lista.querySelector(".cfg-reset").onclick = () => window.TSA_PREF.mudar({ texto: "normal", contraste: false });
+  ligarAparencia(lista, desenharPreferencias);
 }
 desenharPreferencias();
 document.addEventListener("tsa-pref", desenharPreferencias);

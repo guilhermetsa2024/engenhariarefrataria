@@ -36,20 +36,29 @@
   <div id="msg" class="msg" role="status"></div>
 
   <div id="aba-preferencias" hidden>
-    <section class="conta-bloco">
-      <h2>Tamanho do texto</h2>
-      <p>Aumenta ou diminui letras, botões e espaços de toda a área do aluno, na mesma proporção.</p>
-      <div class="pref-fonte" role="radiogroup" aria-label="Tamanho do texto" id="pref-fonte"></div>
-      <div class="pref-previa" id="pref-previa" aria-live="polite">
-        <span class="eyebrow">Prévia</span>
-        <b>Revestimento de panelas de aço</b>
-        <p>Zonas da panela, escolha do refratário por região e cuidados de montagem e aquecimento.</p>
+    <div class="cfg">
+      <nav class="cfg-menu" aria-label="Configurações">
+        <a href="conta.html#preferencias" aria-current="page"><span>Preferências</span></a>
+        <a href="conta.html"><span>Meus dados</span></a>
+        <a href="privacidade.html"><span>Privacidade</span></a>
+      </nav>
+      <div class="cfg-corpo">
+        <section class="cfg-grupo">
+          <h2>Leitura e acessibilidade</h2>
+          <p class="cfg-desc">Valem para toda a área do aluno, neste aparelho.</p>
+          <div class="cfg-lista" id="cfg-lista"></div>
+        </section>
+        <div class="cfg-previa" aria-live="polite">
+          <span class="cfg-previa-t">Prévia</span>
+          <div class="cfg-previa-card">
+            <span class="eyebrow">Módulo 3 · Aplicação na siderurgia</span>
+            <b>Revestimento de panelas de aço</b>
+            <p>Zonas da panela, escolha do refratário por região e cuidados de montagem e aquecimento.</p>
+            <span class="cfg-previa-btn">Continuar aula →</span>
+          </div>
+        </div>
       </div>
-    </section>
-    <section class="conta-bloco">
-      <h2>Leitura</h2>
-      <div id="pref-extra"></div>
-    </section>
+    </div>
   </div>
 
   <div id="aba-dados">
