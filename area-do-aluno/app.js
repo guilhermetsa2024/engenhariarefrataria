@@ -560,15 +560,21 @@ export async function usoMateriais() {
 export async function estatisticasVisitas() {
   if (MODO_DEMO) {
     const hoje = Date.now();
-    const dias = Array.from({ length: 30 }, (_, i) => {
-      const d = new Date(hoje - (29 - i) * 86400000).toISOString().slice(0, 10);
-      const v = 8 + Math.round(6 * Math.sin(i / 3) + (i % 7 === 1 ? 9 : 0) + i / 3);
-      return { dia: d, visitas: v, paginas_vistas: Math.round(v * 2.4) };
+    const dias = Array.from({ length: 60 }, (_, i) => {
+      const d = new Date(hoje - (59 - i) * 86400000).toISOString().slice(0, 10);
+      const v = 8 + Math.round(6 * Math.sin(i / 3) + (i % 7 === 1 ? 9 : 0) + i / 4);
+      return { dia: d, visitas: v, paginas_vistas: Math.round(v * (2.2 + (i % 5) / 6)) };
     });
     return { exemplo: true, dias, mais_vistas: [
       { pagina: "/", vistas: 310 }, { pagina: "/cursos/engenharia-refratarios/", vistas: 184 },
-      { pagina: "/calculadora/", vistas: 97 }, { pagina: "/area-do-aluno/", vistas: 61 },
-    ] };
+      { pagina: "/calculadora/", vistas: 97 }, { pagina: "/loja-tecnica/", vistas: 74 }, { pagina: "/area-do-aluno/", vistas: 61 },
+    ], geo: {
+      estados: [{ nome: "MG", n: 212 }, { nome: "SP", n: 88 }, { nome: "RJ", n: 41 }, { nome: "ES", n: 19 }, { nome: "pais:US", n: 7 }],
+      cidades: [{ nome: "Ipatinga · MG", n: 96 }, { nome: "Belo Horizonte · MG", n: 61 }, { nome: "São Paulo · SP", n: 52 }, { nome: "Coronel Fabriciano · MG", n: 24 }, { nome: "Rio de Janeiro · RJ", n: 22 }],
+      cidades_total: 367,
+      origens: [{ nome: "Google", n: 141 }, { nome: "Instagram", n: 97 }, { nome: "Direto / link salvo", n: 74 }, { nome: "LinkedIn", n: 38 }, { nome: "WhatsApp", n: 17 }],
+      dispositivos: [{ nome: "Celular", n: 241 }, { nome: "Computador", n: 118 }, { nome: "Tablet", n: 8 }],
+    } };
   }
   const { auth } = await fb();
   const token = auth.currentUser ? await auth.currentUser.getIdToken() : "";
