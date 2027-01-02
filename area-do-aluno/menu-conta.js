@@ -54,9 +54,9 @@ export async function montarMenuConta(u) {
         <a class="mc-item" href="conta.html#preferencias">${ic.engrenagem}Preferências</a>
       </div>
       <div class="mc-sec"><span class="mc-sec-t">Conta e suporte</span>
-        <a class="mc-item" href="conta.html">${ic.perfil}Minha conta</a>
+        <a class="mc-item" href="conta.html#perfil">${ic.perfil}Minha conta</a>
         <a class="mc-item" href="mailto:suporte@tsamateriaisemetalurgia.com.br">${ic.ajuda}Central de ajuda</a>
-        <a class="mc-item" href="privacidade.html">${ic.escudo}Privacidade</a>
+        <a class="mc-item" href="conta.html#privacidade">${ic.escudo}Privacidade e dados</a>
       </div>
       <div class="mc-sec">
         <a class="mc-item" href="/">${ic.site}Ir para o site TSA</a>

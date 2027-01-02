@@ -302,7 +302,7 @@ button{font:inherit;cursor:pointer}
 .doc-indice{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0 6px}
 .doc-indice a{text-decoration:none}
 .preencher{background:rgba(232,116,10,.16);border:1px dashed var(--accent);color:#ffc58f;border-radius:5px;padding:1px 6px;font-size:.92em}
-.conta{max-width:820px}
+.conta{max-width:980px}
 .conta-bloco{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px}
 .conta-bloco h2{font-size:17px;font-weight:600;margin-bottom:8px}
 .conta-bloco p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:14px}
@@ -617,3 +617,6 @@ button{font:inherit;cursor:pointer}
   .cfg-linha{gap:14px;padding:16px}.cfg-rot{min-width:0}
   .cfg-linha.cfg-pilha{flex-direction:column;align-items:stretch;gap:12px}.cfg-pilha .cfg-ctl{justify-content:space-between;gap:10px}
   .cfg-valor{text-align:right;min-width:0;white-space:nowrap}  .cfg-rodape{flex-wrap:wrap}.cfg-reset{padding:7px 12px;font-size:13px;white-space:nowrap}}
+.cfg-tit{margin-bottom:14px}.cfg-tit h2{font-size:20px;font-weight:700}
+.cfg-tela .conta-bloco{margin-bottom:14px}
+.cfg-tela .conta-bloco:last-child{margin-bottom:0}
