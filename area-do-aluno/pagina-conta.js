@@ -77,24 +77,41 @@ document.getElementById("f-excluir").onsubmit = (ev) => { ev.preventDefault(); o
   location.replace("index.html?conta=excluida");
 }); };
 
-// ── Abas: Meus dados / Preferências ──
-const abas = document.querySelectorAll(".conta-abas button");
-function irAba(nome) {
-  abas.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
-  document.getElementById("aba-dados").hidden = nome !== "dados";
-  document.getElementById("aba-preferencias").hidden = nome !== "preferencias";
-  history.replaceState(null, "", nome === "preferencias" ? "#preferencias" : location.pathname);
+// ── Duas telas na mesma página: Meus dados (padrão) e Preferências (#preferencias) ──
+function irTela() {
+  const pref = location.hash === "#preferencias";
+  document.getElementById("topo-dados").hidden = pref;
+  document.getElementById("aba-dados").hidden = pref;
+  document.getElementById("topo-preferencias").hidden = !pref;
+  document.getElementById("aba-preferencias").hidden = !pref;
+  document.title = (pref ? "Preferências" : "Minha conta") + " | Área do Aluno TSA";
 }
-abas.forEach((b) => (b.onclick = () => irAba(b.dataset.aba)));
-if (location.hash === "#preferencias") irAba("preferencias");
-addEventListener("hashchange", () => { if (location.hash === "#preferencias") irAba("preferencias"); });
+irTela();
+addEventListener("hashchange", () => { irTela(); scrollTo(0, 0); });
 
+const TAMANHOS = [["pequeno", "Pequeno", 90], ["normal", "Padrão", 100], ["grande", "Grande", 112], ["maior", "Muito grande", 125]];
 function desenharPreferencias() {
   const p = window.TSA_PREF.ler();
-  const extra = document.getElementById("pref-extra");
-  extra.innerHTML = `
-    <div class="pref-linha"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
-  ligarAparencia(extra, desenharPreferencias);
+  const i = Math.max(0, TAMANHOS.findIndex(([k]) => k === p.texto));
+  const controleTexto = `<div class="cfg-seg" role="radiogroup" aria-label="Tamanho do texto">${TAMANHOS.map(([k, nome], n) => `<button type="button" role="radio" aria-checked="${n === i}" data-texto="${k}" title="${nome}"><span style="font-size:${[12, 14, 16.5, 19][n]}px">A</span></button>`).join("")}</div>
+       <span class="cfg-valor">${TAMANHOS[i][1]} · ${TAMANHOS[i][2]}%</span>`;
+  const lista = document.getElementById("cfg-lista");
+  lista.innerHTML = `
+    <div class="cfg-linha cfg-pilha">
+      <div class="cfg-rot"><b>Tamanho do texto</b><small>Aumenta letras, botões e espaços na mesma proporção.</small></div>
+      <div class="cfg-ctl">${controleTexto}</div>
+    </div>
+    <div class="cfg-linha">
+      <div class="cfg-rot"><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>
+      <div class="cfg-ctl">${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item cfg-chave"')}</div>
+    </div>
+    <div class="cfg-linha cfg-rodape">
+      <div class="cfg-rot"><small>Voltar tudo ao padrão da plataforma.</small></div>
+      <div class="cfg-ctl"><button type="button" class="btn sec cfg-reset" ${i === 1 && !p.contraste ? "disabled" : ""}>Restaurar padrão</button></div>
+    </div>`;
+  lista.querySelectorAll("[data-texto]").forEach((b) => (b.onclick = () => window.TSA_PREF.mudar({ texto: b.dataset.texto })));
+  lista.querySelector(".cfg-reset").onclick = () => window.TSA_PREF.mudar({ texto: "normal", contraste: false });
+  ligarAparencia(lista, desenharPreferencias);
 }
 desenharPreferencias();
 document.addEventListener("tsa-pref", desenharPreferencias);
