@@ -22,32 +22,53 @@
 </div></header>
 
 <main class="wrap conta">
-  <section class="painel-hero" id="topo-dados">
-    <div class="eyebrow">Minha conta</div>
-    <h1>Seus dados</h1>
-    <p>Aqui você vê, corrige, baixa ou exclui os dados que a TSA guarda sobre você, como garante a Lei Geral de Proteção de Dados (LGPD).</p>
-  </section>
-  <section class="painel-hero" id="topo-preferencias" hidden>
-    <div class="eyebrow">Minha conta</div>
-    <h1>Preferências</h1>
-    <p>Ajuste a leitura da área do aluno do jeito mais confortável para você. As escolhas valem neste aparelho.</p>
+  <section class="painel-hero">
+    <div class="eyebrow">Área do aluno</div>
+    <h1>Minha conta</h1>
+    <p>Seu perfil, suas preferências e o controle dos seus dados em um só lugar.</p>
   </section>
 
   <div id="msg" class="msg" role="status"></div>
 
-  <div id="aba-preferencias" hidden>
-    <div class="cfg">
-      <nav class="cfg-menu" aria-label="Configurações">
-        <a href="conta.html#preferencias" aria-current="page"><span>Preferências</span></a>
-        <a href="conta.html"><span>Meus dados</span></a>
-        <a href="privacidade.html"><span>Privacidade</span></a>
-      </nav>
-      <div class="cfg-corpo">
-        <section class="cfg-grupo">
-          <h2>Leitura e acessibilidade</h2>
-          <p class="cfg-desc">Valem para toda a área do aluno, neste aparelho.</p>
-          <div class="cfg-lista" id="cfg-lista"></div>
+  <div class="cfg">
+    <nav class="cfg-menu" aria-label="Minha conta">
+      <a href="#perfil" data-tela="perfil"><span>Perfil</span></a>
+      <a href="#preferencias" data-tela="preferencias"><span>Preferências</span></a>
+      <a href="#privacidade" data-tela="privacidade"><span>Privacidade e dados</span></a>
+    </nav>
+
+    <div class="cfg-corpo">
+      <!-- PERFIL -->
+      <div class="cfg-tela" id="tela-perfil">
+        <div class="cfg-tit"><h2>Perfil</h2><p class="cfg-desc">Como você aparece na plataforma e como entra nela.</p></div>
+
+        <section class="conta-bloco" id="aviso-termos" hidden>
+          <h2>Termos atualizados</h2>
+          <p>Para continuar usando a área do aluno, confirme que leu os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a> (versão <span id="versao-termos"></span>).</p>
+          <button class="btn" id="btn-aceitar">Li e aceito</button>
         </section>
+
+        <section class="conta-bloco">
+          <h2>Seus dados</h2>
+          <dl class="conta-dados" id="dados"></dl>
+          <form id="f-nome" class="conta-linha">
+            <div class="campo"><label for="nome">Corrigir nome</label><input id="nome" maxlength="120" autocomplete="name" required/></div>
+            <button class="btn sec" type="submit">Salvar nome</button>
+          </form>
+          <p class="conta-nota" id="nota-email"></p>
+        </section>
+
+        <section class="conta-bloco" id="bloco-senha" hidden>
+          <h2>Senha</h2>
+          <p>Enviamos um link para o seu e-mail para você criar uma senha nova.</p>
+          <button class="btn sec" id="btn-senha">Trocar senha</button>
+        </section>
+      </div>
+
+      <!-- PREFERÊNCIAS -->
+      <div class="cfg-tela" id="tela-preferencias" hidden>
+        <div class="cfg-tit"><h2>Preferências</h2><p class="cfg-desc">Ajustes de leitura de toda a área do aluno. Valem neste aparelho.</p></div>
+        <div class="cfg-lista" id="cfg-lista"></div>
         <div class="cfg-previa" aria-live="polite">
           <span class="cfg-previa-t">Prévia</span>
           <div class="cfg-previa-card">
@@ -58,57 +79,37 @@
           </div>
         </div>
       </div>
+
+      <!-- PRIVACIDADE E DADOS -->
+      <div class="cfg-tela" id="tela-privacidade" hidden>
+        <div class="cfg-tit"><h2>Privacidade e dados</h2><p class="cfg-desc">Baixe ou exclua os dados que a TSA guarda sobre você, como garante a Lei Geral de Proteção de Dados (LGPD).</p></div>
+
+        <section class="conta-bloco">
+          <h2>Baixar meus dados</h2>
+          <p>Um relatório em PDF com seu perfil, cursos, prazos de acesso e aulas concluídas, para guardar ou imprimir.</p>
+          <div class="conta-acoes">
+            <button class="btn sec" id="btn-baixar">Baixar meus dados (PDF)</button>
+            <button class="link" id="btn-json" type="button">Prefiro em JSON, para levar a outro serviço</button>
+          </div>
+        </section>
+
+        <section class="conta-bloco">
+          <h2>Política e pedidos</h2>
+          <p>Para saber com quem compartilhamos seus dados, pedir o bloqueio de algum dado ou tirar dúvidas, veja a <a href="privacidade.html">Política de privacidade</a>, que traz o canal de contato.</p>
+        </section>
+
+        <section class="conta-bloco perigo">
+          <h2>Excluir minha conta</h2>
+          <p>Apaga seu perfil, suas matrículas, seu progresso e seu login. <b>Não dá para desfazer</b>: você perde o acesso aos cursos, inclusive os que ainda estão no prazo.
+            Dados que a lei obriga a guardar (como os fiscais de uma compra) ficam só pelo prazo legal.</p>
+          <form id="f-excluir">
+            <div class="campo" id="campo-senha" hidden><label for="senha-atual">Sua senha atual</label><input id="senha-atual" type="password" autocomplete="current-password"/></div>
+            <div class="campo"><label for="confirma">Para confirmar, digite <b>EXCLUIR</b></label><input id="confirma" autocomplete="off" spellcheck="false" required/></div>
+            <button class="btn perigo" type="submit" id="btn-excluir">Excluir minha conta</button>
+          </form>
+        </section>
+      </div>
     </div>
-  </div>
-
-  <div id="aba-dados">
-
-  <section class="conta-bloco" id="aviso-termos" hidden>
-    <h2>Termos atualizados</h2>
-    <p>Para continuar usando a área do aluno, confirme que leu os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a> (versão <span id="versao-termos"></span>).</p>
-    <button class="btn" id="btn-aceitar">Li e aceito</button>
-  </section>
-
-  <section class="conta-bloco">
-    <h2>O que guardamos</h2>
-    <dl class="conta-dados" id="dados"></dl>
-    <form id="f-nome" class="conta-linha">
-      <div class="campo"><label for="nome">Corrigir nome</label><input id="nome" maxlength="120" autocomplete="name" required/></div>
-      <button class="btn sec" type="submit">Salvar nome</button>
-    </form>
-    <p class="conta-nota" id="nota-email"></p>
-  </section>
-
-  <section class="conta-bloco">
-    <h2>Baixar meus dados</h2>
-    <p>Um relatório em PDF com seu perfil, cursos, prazos de acesso e aulas concluídas, para guardar ou imprimir.</p>
-    <div class="conta-acoes">
-      <button class="btn sec" id="btn-baixar">Baixar meus dados (PDF)</button>
-      <button class="link" id="btn-json" type="button">Prefiro em JSON, para levar a outro serviço</button>
-    </div>
-  </section>
-
-  <section class="conta-bloco" id="bloco-senha" hidden>
-    <h2>Senha</h2>
-    <p>Enviamos um link para o seu e-mail para você criar uma senha nova.</p>
-    <button class="btn sec" id="btn-senha">Trocar senha</button>
-  </section>
-
-  <section class="conta-bloco perigo">
-    <h2>Excluir minha conta</h2>
-    <p>Apaga seu perfil, suas matrículas, seu progresso e seu login. <b>Não dá para desfazer</b>: você perde o acesso aos cursos, inclusive os que ainda estão no prazo.
-      Dados que a lei obriga a guardar (como os fiscais de uma compra) ficam só pelo prazo legal.</p>
-    <form id="f-excluir">
-      <div class="campo" id="campo-senha" hidden><label for="senha-atual">Sua senha atual</label><input id="senha-atual" type="password" autocomplete="current-password"/></div>
-      <div class="campo"><label for="confirma">Para confirmar, digite <b>EXCLUIR</b></label><input id="confirma" autocomplete="off" spellcheck="false" required/></div>
-      <button class="btn perigo" type="submit" id="btn-excluir">Excluir minha conta</button>
-    </form>
-  </section>
-
-  <section class="conta-bloco">
-    <h2>Outros pedidos</h2>
-    <p>Para saber com quem compartilhamos seus dados, pedir o bloqueio de algum dado ou tirar dúvidas, veja a <a href="privacidade.html">Política de privacidade</a>, que traz o canal de contato.</p>
-  </section>
   </div>
 </main>
 <footer class="tsa-rodape" aria-label="Rodapé TSA Materiais &amp; Metalurgia">

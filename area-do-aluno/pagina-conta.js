@@ -77,17 +77,18 @@ document.getElementById("f-excluir").onsubmit = (ev) => { ev.preventDefault(); o
   location.replace("index.html?conta=excluida");
 }); };
 
-// ── Duas telas na mesma página: Meus dados (padrão) e Preferências (#preferencias) ──
+// ── Minha conta: três seções no menu lateral (Perfil, Preferências, Privacidade e dados) ──
+const TELAS = { perfil: "Perfil", preferencias: "Preferências", privacidade: "Privacidade e dados" };
 function irTela() {
-  const pref = location.hash === "#preferencias";
-  document.getElementById("topo-dados").hidden = pref;
-  document.getElementById("aba-dados").hidden = pref;
-  document.getElementById("topo-preferencias").hidden = !pref;
-  document.getElementById("aba-preferencias").hidden = !pref;
-  document.title = (pref ? "Preferências" : "Minha conta") + " | Área do Aluno TSA";
+  let t = location.hash.slice(1);
+  if (t === "dados") t = "privacidade"; // endereço antigo
+  if (!TELAS[t]) t = "perfil";
+  for (const k of Object.keys(TELAS)) document.getElementById("tela-" + k).hidden = k !== t;
+  document.querySelectorAll(".cfg-menu a").forEach((a) => (a.dataset.tela === t ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  document.title = `${TELAS[t]} · Minha conta | Área do Aluno TSA`;
 }
 irTela();
-addEventListener("hashchange", () => { irTela(); scrollTo(0, 0); });
+addEventListener("hashchange", irTela);
 
 const TAMANHOS = [["pequeno", "Pequeno", 90], ["normal", "Padrão", 100], ["grande", "Grande", 112], ["maior", "Muito grande", 125]];
 function desenharPreferencias() {
