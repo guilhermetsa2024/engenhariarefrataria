@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex"/>
 <title>Minha conta | Área do Aluno TSA</title>
+<script src="tema.js"></script>
 <link rel="stylesheet" href="fontes.css"/>
 <link rel="stylesheet" href="style.css"/>
 <link rel="stylesheet" href="/rodape.css"/>
@@ -27,7 +28,22 @@
     <p>Aqui você vê, corrige, baixa ou exclui os dados que a TSA guarda sobre você, como garante a Lei Geral de Proteção de Dados (LGPD).</p>
   </section>
 
+  <div class="conta-abas" role="tablist" aria-label="Seções da conta">
+    <button role="tab" data-aba="dados" aria-selected="true">Meus dados</button>
+    <button role="tab" data-aba="preferencias" aria-selected="false">Preferências</button>
+  </div>
+
   <div id="msg" class="msg" role="status"></div>
+
+  <div id="aba-preferencias" hidden>
+    <section class="conta-bloco">
+      <h2>Aparência</h2>
+      <p>Ajustes de leitura da área do aluno neste aparelho.</p>
+      <div id="pref-extra"></div>
+    </section>
+  </div>
+
+  <div id="aba-dados">
 
   <section class="conta-bloco" id="aviso-termos" hidden>
     <h2>Termos atualizados</h2>
@@ -75,6 +91,7 @@
     <h2>Outros pedidos</h2>
     <p>Para saber com quem compartilhamos seus dados, pedir o bloqueio de algum dado ou tirar dúvidas, veja a <a href="privacidade.html">Política de privacidade</a>, que traz o canal de contato.</p>
   </section>
+  </div>
 </main>
 <footer class="tsa-rodape" aria-label="Rodapé TSA Materiais &amp; Metalurgia">
   <div class="trf-in">

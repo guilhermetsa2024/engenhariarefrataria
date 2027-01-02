@@ -1,10 +1,12 @@
 import { MODO_DEMO, avisoDemo, exigirLogin, sair, cursosMatriculados, aulasConcluidas, marcarAula, guardarUltimaAula, linkDoVideo, linkDoMaterial, esc, iniciais, registrarMinutos, enviarMinutos } from "./app.js";
+import { montarMenuConta } from "./menu-conta.js";
 import { acharCurso, aulasDoCurso } from "./catalogo.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
 document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
+montarMenuConta(u);
 
 const qs = new URLSearchParams(location.search);
 const curso = acharCurso(qs.get("c"));

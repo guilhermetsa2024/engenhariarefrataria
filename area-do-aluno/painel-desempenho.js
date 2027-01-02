@@ -125,7 +125,7 @@ function agenda(box, tempos) {
   const primeiro = new Date(a, m, 1), nDias = new Date(a, m + 1, 0).getDate();
   const vazio = (primeiro.getDay() + 6) % 7; // semana começa na segunda
   let cel = "", nEst = 0, nPass = 0, minMes = 0, seq = 0, maiorSeq = 0;
-  for (let i = 0; i < vazio; i++) cel += `<span class="dp-dia vazio"></span>`;
+  for (let i = 0; i < vazio; i++) cel += `<span class="dp-dia dp-vazio"></span>`;
   for (let d = 1; d <= nDias; d++) {
     const k = `${a}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const reg = estudo[k] || null;
@@ -225,7 +225,7 @@ function cursoLinha(c, feita, abertas) {
   return `<div class="dp-curso">
     <div class="dp-curso-cab">
       <svg viewBox="0 0 56 56" class="dp-mini"><circle r="${r}" cx="28" cy="28" fill="none" stroke="${CORES.falta}" stroke-width="6"/><circle r="${r}" cx="28" cy="28" fill="none" stroke="${CORES.feita}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(pct / 100) * C} ${C}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle">${pct}%</text></svg>
-      <div><b>${esc(c.titulo)}</b><span>${f} de ${aulas.length} aulas · ${c.modulos.length} módulos</span></div>
+      <div><b>${esc(c.titulo)}</b><span>${f} de ${aulas.length} aulas · ${c.modulos.length} módulo${c.modulos.length === 1 ? "" : "s"}</span></div>
     </div>${mods}</div>`;
 }
 

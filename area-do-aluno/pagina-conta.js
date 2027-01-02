@@ -1,11 +1,13 @@
 import { MODO_DEMO, TERMOS_VERSAO, avisoDemo, exigirLogin, sair, meuPerfil, atualizarNome, aceitarTermos,
   exportarMeusDados, confirmarIdentidade, excluirMinhaConta, trocarSenhaPorEmail, esc, iniciais } from "./app.js";
+import { montarMenuConta, chave, ligarAparencia } from "./menu-conta.js";
 import { baixarDadosEmPDF } from "./pdf-dados.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
 document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
+montarMenuConta(u);
 
 const msg = document.getElementById("msg");
 const mostrar = (t, tipo = "erro") => { msg.textContent = t; msg.className = "msg " + tipo; msg.scrollIntoView({ block: "nearest" }); };
@@ -74,3 +76,25 @@ document.getElementById("f-excluir").onsubmit = (ev) => { ev.preventDefault(); o
   await excluirMinhaConta();
   location.replace("index.html?conta=excluida");
 }); };
+
+// ── Abas: Meus dados / Preferências ──
+const abas = document.querySelectorAll(".conta-abas button");
+function irAba(nome) {
+  abas.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
+  document.getElementById("aba-dados").hidden = nome !== "dados";
+  document.getElementById("aba-preferencias").hidden = nome !== "preferencias";
+  history.replaceState(null, "", nome === "preferencias" ? "#preferencias" : location.pathname);
+}
+abas.forEach((b) => (b.onclick = () => irAba(b.dataset.aba)));
+if (location.hash === "#preferencias") irAba("preferencias");
+addEventListener("hashchange", () => { if (location.hash === "#preferencias") irAba("preferencias"); });
+
+function desenharPreferencias() {
+  const p = window.TSA_PREF.ler();
+  const extra = document.getElementById("pref-extra");
+  extra.innerHTML = `
+    <div class="pref-linha"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
+  ligarAparencia(extra, desenharPreferencias);
+}
+desenharPreferencias();
+document.addEventListener("tsa-pref", desenharPreferencias);
