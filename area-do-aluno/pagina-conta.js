@@ -1,6 +1,6 @@
 import { MODO_DEMO, TERMOS_VERSAO, avisoDemo, exigirLogin, sair, meuPerfil, atualizarNome, aceitarTermos,
   exportarMeusDados, confirmarIdentidade, excluirMinhaConta, trocarSenhaPorEmail, esc, iniciais } from "./app.js";
-import { montarMenuConta, ICONES, chave, controleTexto, ligarAparencia } from "./menu-conta.js";
+import { montarMenuConta, chave, ligarAparencia } from "./menu-conta.js";
 import { baixarDadosEmPDF } from "./pdf-dados.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
@@ -91,14 +91,9 @@ addEventListener("hashchange", () => { if (location.hash === "#preferencias") ir
 
 function desenharPreferencias() {
   const p = window.TSA_PREF.ler();
-  const temas = [["escuro", "Escuro", "Modo noturno", "pv-escuro"], ["claro", "Claro", "Fundo claro", "pv-claro"], ["auto", "Automático", "Segue o aparelho", "pv-auto"]];
-  const box = document.getElementById("pref-temas");
-  box.innerHTML = temas.map(([k, t, sub, cls]) => `<button type="button" class="pref-tema" role="radio" aria-checked="${p.tema === k}" data-tema="${k}"><i class="${cls}"></i><b>${t}</b><small>${sub}</small></button>`).join("");
-  box.querySelectorAll("[data-tema]").forEach((b) => (b.onclick = () => { window.TSA_PREF.mudar({ tema: b.dataset.tema }); }));
   const extra = document.getElementById("pref-extra");
   extra.innerHTML = `
-    <div class="pref-linha"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>
-    <div class="pref-linha"><div><b>Tamanho do texto</b><small>Aumenta ou diminui tudo na área do aluno.</small></div>${controleTexto(p.texto)}</div>`;
+    <div class="pref-linha"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
   ligarAparencia(extra, desenharPreferencias);
 }
 desenharPreferencias();

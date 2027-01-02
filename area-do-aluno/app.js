@@ -464,9 +464,11 @@ export async function exportarMeusDados() {
       const [mt, pg, es] = await Promise.all([
         db.collection("matriculas").where("user_id", "==", uid).get(),
         db.collection("progresso").where("user_id", "==", uid).get(),
-        db.collection("estudo").where("user_id", "==", uid).get(),
+        // o calendário de estudo não impede a cópia dos dados se falhar (ex.: regra ainda não publicada)
+        db.collection("estudo").where("user_id", "==", uid).get().catch(() => null),
       ]);
-      estudo = es.docs.map((d) => d.data()).map((e) => ({ dia: e.dia, minutos: Number(e.min) || 0 }));
+      estudo = es ? es.docs.map((d) => d.data()).map((e) => ({ dia: e.dia, minutos: Number(e.min) || 0 }))
+        : Object.entries(local.get("tsa_estudo", {})).map(([dia, v]) => ({ dia, minutos: v.min }));
       matriculas = mt.docs.map((d) => d.data()).map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em)?.toISOString() || null, criado_em: paraData(m.criado_em)?.toISOString() || null }));
       progresso = pg.docs.map((d) => d.data()).map((p) => ({ aula: p.aula, concluida_em: paraData(p.concluida_em)?.toISOString() || null }));
     } catch (e) { throw new Error(traduzErro(e)); }

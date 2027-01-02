@@ -1,4 +1,4 @@
-// Topo da área do aluno: engrenagem (Aparência) e avatar com o menu da conta.
+// Topo da área do aluno: avatar com o menu da conta.
 import { MODO_DEMO, sair, souAdmin, esc, iniciais } from "./app.js";
 
 const ic = {
@@ -17,30 +17,17 @@ const ic = {
   admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>',
 };
 export const ICONES = ic;
-export const NIVEIS_TEXTO = [["menor", "Menor"], ["normal", "Normal"], ["maior", "Maior"], ["grande", "Grande"]];
-
 // Linha de chave liga/desliga, reaproveitada no menu e em Minha conta
 export const chave = (id, rotulo, icone, ligado) =>
   `<button type="button" class="mc-item" role="switch" aria-checked="${ligado}" data-chave="${id}">${icone}<span>${rotulo}</span><span class="mc-chave mc-dir" aria-hidden="true"></span></button>`;
-export function controleTexto(nivel) {
-  const i = NIVEIS_TEXTO.findIndex(([k]) => k === nivel);
-  return `<div class="mc-texto" data-texto-ctl><button type="button" data-passo="-1" aria-label="Diminuir texto" ${i <= 0 ? "disabled" : ""}>−</button><span>${NIVEIS_TEXTO[Math.max(0, i)][1]}</span><button type="button" data-passo="1" aria-label="Aumentar texto" ${i >= NIVEIS_TEXTO.length - 1 ? "disabled" : ""}>+</button></div>`;
-}
 // Liga os controles de aparência dentro de um elemento
 export function ligarAparencia(raiz, redesenhar) {
   raiz.querySelectorAll("[data-chave]").forEach((b) => (b.onclick = () => {
     const p = window.TSA_PREF.ler();
-    if (b.dataset.chave === "escuro") window.TSA_PREF.mudar({ tema: p.tema === "claro" ? "escuro" : "claro" });
     if (b.dataset.chave === "contraste") window.TSA_PREF.mudar({ contraste: !p.contraste });
     redesenhar();
   }));
-  raiz.querySelectorAll("[data-texto-ctl] button").forEach((b) => (b.onclick = () => {
-    const p = window.TSA_PREF.ler(), i = NIVEIS_TEXTO.findIndex(([k]) => k === p.texto);
-    const novo = NIVEIS_TEXTO[Math.min(NIVEIS_TEXTO.length - 1, Math.max(0, i + Number(b.dataset.passo)))][0];
-    window.TSA_PREF.mudar({ texto: novo }); redesenhar();
-  }));
 }
-const temaEscuro = () => document.documentElement.getAttribute("data-tema") !== "claro";
 
 export async function montarMenuConta(u) {
   const chip = document.querySelector(".user-chip");
@@ -50,23 +37,10 @@ export async function montarMenuConta(u) {
   const admin = !MODO_DEMO && (await souAdmin().catch(() => false));
   chip.className = "mc-topo";
   chip.innerHTML = `
-    <button type="button" class="mc-ic-btn" id="mc-engrenagem" aria-haspopup="true" aria-expanded="false" aria-label="Aparência" title="Aparência">${ic.engrenagem}</button>
     <button type="button" class="mc-av-btn" id="mc-avatar" aria-haspopup="true" aria-expanded="false" aria-label="Menu da conta"><span class="avatar">${esc(iniciais(u.nome))}</span></button>
-    <div class="mc-pop mc-aparencia" id="mc-pop-aparencia" hidden></div>
     <div class="mc-pop" id="mc-pop-conta" hidden></div>`;
-  const popA = chip.querySelector("#mc-pop-aparencia"), popC = chip.querySelector("#mc-pop-conta");
-  const btnA = chip.querySelector("#mc-engrenagem"), btnC = chip.querySelector("#mc-avatar");
+  const popC = chip.querySelector("#mc-pop-conta"), btnC = chip.querySelector("#mc-avatar");
 
-  const desenharAparencia = () => {
-    const p = window.TSA_PREF.ler();
-    popA.innerHTML = `<h4>Aparência</h4><div class="mc-sec">
-      ${chave("escuro", "Tema escuro", ic.lua, temaEscuro())}
-      ${chave("contraste", "Alto contraste", ic.contraste, !!p.contraste)}
-      <div class="mc-item" style="cursor:default">${ic.texto}<span>Tamanho do texto</span></div>
-      ${controleTexto(p.texto)}
-    </div>`;
-    ligarAparencia(popA, () => { desenharAparencia(); desenharConta(); });
-  };
   const desenharConta = () => {
     popC.innerHTML = `
       <div class="mc-cab"><span class="avatar">${esc(iniciais(u.nome))}</span><div>${admin ? `<span class="mc-selo">Administrador</span>` : ""}<b>${esc(u.nome)}</b><small>${esc(u.email || "")}</small></div></div>
@@ -77,8 +51,7 @@ export async function montarMenuConta(u) {
         ${admin ? `<a class="mc-item" href="admin.html">${ic.admin}Administração</a>` : ""}
       </div>
       <div class="mc-sec"><span class="mc-sec-t">Suas preferências</span>
-        ${chave("escuro", "Modo noturno", ic.lua, temaEscuro())}
-        <a class="mc-item" href="conta.html#preferencias">${ic.engrenagem}Aparência e preferências</a>
+        <a class="mc-item" href="conta.html#preferencias">${ic.engrenagem}Preferências</a>
       </div>
       <div class="mc-sec"><span class="mc-sec-t">Conta e suporte</span>
         <a class="mc-item" href="conta.html">${ic.perfil}Minha conta</a>
@@ -89,21 +62,12 @@ export async function montarMenuConta(u) {
         <a class="mc-item" href="/">${ic.site}Ir para o site TSA</a>
         <button type="button" class="mc-item mc-sair" id="mc-sair">${ic.sair}Sair</button>
       </div>`;
-    ligarAparencia(popC, () => { desenharConta(); desenharAparencia(); });
     popC.querySelector("#mc-sair").onclick = async () => { await sair(); location.replace("index.html"); };
   };
-  desenharAparencia(); desenharConta();
-
-  const abrir = (pop, btn, outro, outroBtn) => {
-    const aberto = !pop.hidden;
-    outro.hidden = true; outroBtn.setAttribute("aria-expanded", "false");
-    pop.hidden = aberto; btn.setAttribute("aria-expanded", String(!aberto));
-  };
-  btnA.onclick = (e) => { e.stopPropagation(); abrir(popA, btnA, popC, btnC); };
-  btnC.onclick = (e) => { e.stopPropagation(); abrir(popC, btnC, popA, btnA); };
-  [popA, popC].forEach((p) => p.addEventListener("click", (e) => e.stopPropagation()));
-  const fechar = () => { popA.hidden = popC.hidden = true; btnA.setAttribute("aria-expanded", "false"); btnC.setAttribute("aria-expanded", "false"); };
+  desenharConta();
+  const fechar = () => { popC.hidden = true; btnC.setAttribute("aria-expanded", "false"); };
+  btnC.onclick = (e) => { e.stopPropagation(); const abrir = popC.hidden; popC.hidden = !abrir; btnC.setAttribute("aria-expanded", String(abrir)); };
+  popC.addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", fechar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
-  document.addEventListener("tsa-pref", () => { desenharAparencia(); desenharConta(); });
 }
