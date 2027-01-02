@@ -16,29 +16,38 @@
 <header class="topo"><div class="topo-in">
   <a class="tsa-marca" href="painel.html" aria-label="TSA Materiais &amp; Metalurgia — página principal"><span class="tsa-marca-selo">TSA</span><span class="tsa-marca-txt">Materiais &amp;<br/>Metalurgia<small>Engenharia • Educação • Tecnologia</small></span></a><span class="tsa-marca-area">Área do aluno</span>
   <nav>
-    <a href="painel.html">Meus cursos</a>
+    <a class="esconde-mob" href="/">Site TSA</a>
     <div class="user-chip"><span class="avatar" id="avatar"></span><button class="btn-ghost" id="sair">Sair</button></div>
   </nav>
 </div></header>
 
 <main class="wrap conta">
-  <section class="painel-hero">
+  <section class="painel-hero" id="topo-dados">
     <div class="eyebrow">Minha conta</div>
     <h1>Seus dados</h1>
     <p>Aqui você vê, corrige, baixa ou exclui os dados que a TSA guarda sobre você, como garante a Lei Geral de Proteção de Dados (LGPD).</p>
   </section>
-
-  <div class="conta-abas" role="tablist" aria-label="Seções da conta">
-    <button role="tab" data-aba="dados" aria-selected="true">Meus dados</button>
-    <button role="tab" data-aba="preferencias" aria-selected="false">Preferências</button>
-  </div>
+  <section class="painel-hero" id="topo-preferencias" hidden>
+    <div class="eyebrow">Minha conta</div>
+    <h1>Preferências</h1>
+    <p>Ajuste a leitura da área do aluno do jeito mais confortável para você. As escolhas valem neste aparelho.</p>
+  </section>
 
   <div id="msg" class="msg" role="status"></div>
 
   <div id="aba-preferencias" hidden>
     <section class="conta-bloco">
-      <h2>Aparência</h2>
-      <p>Ajustes de leitura da área do aluno neste aparelho.</p>
+      <h2>Tamanho do texto</h2>
+      <p>Aumenta ou diminui letras, botões e espaços de toda a área do aluno, na mesma proporção.</p>
+      <div class="pref-fonte" role="radiogroup" aria-label="Tamanho do texto" id="pref-fonte"></div>
+      <div class="pref-previa" id="pref-previa" aria-live="polite">
+        <span class="eyebrow">Prévia</span>
+        <b>Revestimento de panelas de aço</b>
+        <p>Zonas da panela, escolha do refratário por região e cuidados de montagem e aquecimento.</p>
+      </div>
+    </section>
+    <section class="conta-bloco">
+      <h2>Leitura</h2>
       <div id="pref-extra"></div>
     </section>
   </div>

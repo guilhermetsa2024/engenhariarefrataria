@@ -77,23 +77,28 @@ document.getElementById("f-excluir").onsubmit = (ev) => { ev.preventDefault(); o
   location.replace("index.html?conta=excluida");
 }); };
 
-// ── Abas: Meus dados / Preferências ──
-const abas = document.querySelectorAll(".conta-abas button");
-function irAba(nome) {
-  abas.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
-  document.getElementById("aba-dados").hidden = nome !== "dados";
-  document.getElementById("aba-preferencias").hidden = nome !== "preferencias";
-  history.replaceState(null, "", nome === "preferencias" ? "#preferencias" : location.pathname);
+// ── Duas telas na mesma página: Meus dados (padrão) e Preferências (#preferencias) ──
+function irTela() {
+  const pref = location.hash === "#preferencias";
+  document.getElementById("topo-dados").hidden = pref;
+  document.getElementById("aba-dados").hidden = pref;
+  document.getElementById("topo-preferencias").hidden = !pref;
+  document.getElementById("aba-preferencias").hidden = !pref;
+  document.title = (pref ? "Preferências" : "Minha conta") + " | Área do Aluno TSA";
 }
-abas.forEach((b) => (b.onclick = () => irAba(b.dataset.aba)));
-if (location.hash === "#preferencias") irAba("preferencias");
-addEventListener("hashchange", () => { if (location.hash === "#preferencias") irAba("preferencias"); });
+irTela();
+addEventListener("hashchange", () => { irTela(); scrollTo(0, 0); });
 
+const TAMANHOS = [["pequeno", "Pequeno", 90], ["normal", "Padrão", 100], ["grande", "Grande", 112], ["maior", "Muito grande", 125]];
 function desenharPreferencias() {
   const p = window.TSA_PREF.ler();
+  const fonte = document.getElementById("pref-fonte");
+  fonte.innerHTML = TAMANHOS.map(([k, nome, pct]) => `<button type="button" role="radio" aria-checked="${p.texto === k}" data-texto="${k}">
+      <span class="pf-aa" style="font-size:${Math.round(15 * pct / 100)}px">Aa</span><b>${nome}</b><small>${pct}%</small></button>`).join("");
+  fonte.querySelectorAll("[data-texto]").forEach((b) => (b.onclick = () => window.TSA_PREF.mudar({ texto: b.dataset.texto })));
   const extra = document.getElementById("pref-extra");
   extra.innerHTML = `
-    <div class="pref-linha"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
+    <div class="pref-linha" style="border-top:0;padding-top:4px"><div><b>Alto contraste</b><small>Textos e bordas mais fortes, para ler melhor.</small></div>${chave("contraste", "", "", !!p.contraste).replace('class="mc-item"', 'class="mc-item" style="width:auto;padding:6px"')}</div>`;
   ligarAparencia(extra, desenharPreferencias);
 }
 desenharPreferencias();
