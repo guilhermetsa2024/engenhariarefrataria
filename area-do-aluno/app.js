@@ -260,6 +260,109 @@ export async function aulasConcluidas() {
   } catch (e) { throw new Error(traduzErro(e)); }
 }
 
+// Aulas concluídas com a data de conclusão: [{ aula, concluida_em }]
+export async function historicoAulas() {
+  if (MODO_DEMO) {
+    const u = await demo.sessao();
+    const reais = u ? (await demo.listar("progresso")).filter((p) => p.aluno === u.id).map((p) => ({ aula: p.aula, concluida_em: p.concluida_em || null }))
+      : local.get("tsa_demo_prog", []).map((a) => ({ aula: a, concluida_em: null }));
+    if (reais.length) return reais;
+    // demonstração sem progresso: histórico de exemplo, só para mostrar os gráficos
+    const dia = 86400000, agora = Date.now();
+    const ex = [["er-01", 33], ["er-02", 31], ["er-03", 26], ["ri-01", 19], ["er-04", 12], ["ri-02", 9], ["er-05", 4], ["er-06", 1]];
+    const lista = ex.map(([aula, d]) => ({ aula, concluida_em: new Date(agora - d * dia).toISOString() }));
+    lista.exemplo = true;
+    return lista;
+  }
+  const { auth, db } = await fb();
+  try {
+    const s = await db.collection("progresso").where("user_id", "==", auth.currentUser.uid).get();
+    return s.docs.map((d) => d.data()).map((p) => ({ aula: p.aula, concluida_em: paraData(p.concluida_em)?.toISOString() || null }));
+  } catch (e) { throw new Error(traduzErro(e)); }
+}
+
+// ── Calendário de estudo ──
+// { "AAAA-MM-DD": { min: minutos com a aula aberta, manual: true se o aluno marcou o dia } }
+// Dia conta como estudado com 5+ minutos de aula (automático) ou marcado à mão.
+export const MIN_ESTUDO = 5;
+export const diaLocal = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// Lê os dias do servidor (Firebase) e junta com os minutos ainda não enviados deste aparelho.
+export async function diasDeEstudo() {
+  const cache = local.get("tsa_estudo", {});
+  if (MODO_DEMO) {
+    if (Object.keys(cache).length) return cache;
+    // demonstração: dias de exemplo nos últimos ~45 dias
+    const ex = {}, agora = Date.now();
+    [[1, 24], [2, 12], [3, 0, true], [5, 31], [6, 8], [8, 19], [9, 3], [12, 42], [13, 0, true], [15, 17], [16, 26], [19, 11], [22, 35], [23, 9], [27, 14], [30, 22], [33, 18], [36, 6], [40, 29]]
+      .forEach(([d, min, manual]) => { ex[diaLocal(agora - d * 86400000)] = { min, manual: !!manual }; });
+    Object.defineProperty(ex, "exemplo", { value: true });
+    return ex;
+  }
+  try {
+    const { auth, db } = await fb();
+    const snap = await db.collection("estudo").where("user_id", "==", auth.currentUser.uid).get();
+    const dados = {};
+    snap.docs.forEach((d) => { const v = d.data(); dados[v.dia] = { min: Number(v.min) || 0, manual: !!v.manual }; });
+    for (const [dia, min] of Object.entries(local.get("tsa_estudo_pend", {}))) {
+      dados[dia] = dados[dia] || { min: 0, manual: false }; dados[dia].min += min;
+    }
+    local.set("tsa_estudo", dados);
+    return dados;
+  } catch { return cache; } // sem internet: mostra o que este aparelho já sabe
+}
+
+// Chamado a cada 30 s com a aula aberta. Envia ao servidor a cada 2 minutos acumulados.
+export function registrarMinutos(min) {
+  const k = diaLocal();
+  const dados = local.get("tsa_estudo", {});
+  dados[k] = dados[k] || { min: 0, manual: false };
+  dados[k].min = Math.round((dados[k].min + min) * 10) / 10;
+  local.set("tsa_estudo", dados);
+  if (MODO_DEMO) return;
+  const pend = local.get("tsa_estudo_pend", {});
+  pend[k] = Math.round(((pend[k] || 0) + min) * 10) / 10;
+  local.set("tsa_estudo_pend", pend);
+  if (Object.values(pend).reduce((s, n) => s + n, 0) >= 2) enviarMinutos();
+}
+
+let enviando = false;
+export async function enviarMinutos() {
+  if (MODO_DEMO || enviando) return;
+  const pend = local.get("tsa_estudo_pend", {});
+  const dias = Object.keys(pend).filter((d) => pend[d] > 0);
+  if (!dias.length) return;
+  enviando = true;
+  try {
+    const { f, auth, db } = await fb();
+    const uid = auth.currentUser && auth.currentUser.uid;
+    if (!uid) return;
+    const lote = db.batch();
+    dias.forEach((dia) => lote.set(db.doc(`estudo/${uid}__${dia}`), { user_id: uid, dia, min: f.firestore.FieldValue.increment(pend[dia]) }, { merge: true }));
+    await lote.commit();
+    const resto = local.get("tsa_estudo_pend", {}); // o que chegou enquanto enviava fica para a próxima
+    dias.forEach((dia) => { resto[dia] = Math.round(((resto[dia] || 0) - pend[dia]) * 10) / 10; if (resto[dia] <= 0) delete resto[dia]; });
+    local.set("tsa_estudo_pend", resto);
+  } catch { /* tenta de novo no próximo envio */ }
+  finally { enviando = false; }
+}
+
+// O aluno marca (ou desmarca) à mão que estudou num dia que já passou.
+export async function marcarDiaManual(dia, marcado) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia > diaLocal()) throw new Error("Só dá para marcar hoje ou dias que já passaram.");
+  const dados = local.get("tsa_estudo", {});
+  dados[dia] = dados[dia] || { min: 0, manual: false };
+  dados[dia].manual = marcado;
+  local.set("tsa_estudo", dados);
+  if (MODO_DEMO) return;
+  const { auth, db } = await fb();
+  const uid = auth.currentUser.uid;
+  try { await db.doc(`estudo/${uid}__${dia}`).set({ user_id: uid, dia, manual: marcado }, { merge: true }); }
+  catch (e) { throw new Error(traduzErro(e)); }
+}
+
+// Aulas que o aluno já abriu neste navegador (para "em andamento")
+export function aulasAbertas() { return new Set(local.get("tsa_aulas_abertas", [])); }
+
 export async function marcarAula(aulaId, concluida) {
   if (MODO_DEMO) {
     const u = await demo.sessao();
@@ -287,11 +390,13 @@ export function ultimaAula(slug) { return local.get("tsa_ultima_" + slug, null);
 export function guardarUltimaAula(slug, aulaId) {
   local.set("tsa_ultima_" + slug, aulaId);
   local.set("tsa_ultimo_acesso", { curso: slug, aula: aulaId, em: new Date().toISOString() });
+  const abertas = new Set(local.get("tsa_aulas_abertas", [])); abertas.add(aulaId);
+  local.set("tsa_aulas_abertas", [...abertas].slice(-500));
 }
 export function ultimoAcesso() { return local.get("tsa_ultimo_acesso", null); }
 
 // ───────────────── Minha conta (direitos do titular — LGPD art. 18) ─────────────────
-const CHAVES_LOCAIS = (k) => k.startsWith("tsa_ultima_") || k === "tsa_ultimo_acesso";
+const CHAVES_LOCAIS = (k) => k.startsWith("tsa_ultima_") || k === "tsa_ultimo_acesso" || k === "tsa_aulas_abertas" || k === "tsa_estudo" || k === "tsa_estudo_pend";
 function dadosDoNavegador() {
   const r = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (CHAVES_LOCAIS(k)) r[k] = local.get(k, null); } } catch {}
@@ -358,21 +463,24 @@ export async function aceitarTermos() {
 // Cópia de todos os dados do aluno (direitos de acesso e portabilidade), em JSON
 export async function exportarMeusDados() {
   const perfil = await meuPerfil();
-  let matriculas = [], progresso = [];
+  let matriculas = [], progresso = [], estudo = [];
   if (MODO_DEMO) {
     const u = await demo.sessao();
     if (u) {
       matriculas = (await demo.listar("matriculas")).filter((m) => m.aluno === u.id).map((m) => ({ curso: m.curso, expira_em: m.expira_em || null, criado_em: m.criado_em || null }));
       progresso = (await demo.listar("progresso")).filter((p) => p.aluno === u.id).map((p) => ({ aula: p.aula, concluida_em: p.concluida_em || null }));
     }
+    estudo = Object.entries(local.get("tsa_estudo", {})).map(([dia, v]) => ({ dia, minutos: v.min, marcado_a_mao: v.manual }));
   } else {
     const { auth, db } = await fb();
     const uid = auth.currentUser.uid;
     try {
-      const [mt, pg] = await Promise.all([
+      const [mt, pg, es] = await Promise.all([
         db.collection("matriculas").where("user_id", "==", uid).get(),
         db.collection("progresso").where("user_id", "==", uid).get(),
+        db.collection("estudo").where("user_id", "==", uid).get(),
       ]);
+      estudo = es.docs.map((d) => d.data()).map((e) => ({ dia: e.dia, minutos: Number(e.min) || 0, marcado_a_mao: !!e.manual }));
       matriculas = mt.docs.map((d) => d.data()).map((m) => ({ curso: m.curso, expira_em: paraData(m.expira_em)?.toISOString() || null, criado_em: paraData(m.criado_em)?.toISOString() || null }));
       progresso = pg.docs.map((d) => d.data()).map((p) => ({ aula: p.aula, concluida_em: paraData(p.concluida_em)?.toISOString() || null }));
     } catch (e) { throw new Error(traduzErro(e)); }
@@ -380,7 +488,7 @@ export async function exportarMeusDados() {
   return {
     gerado_em: new Date().toISOString(),
     controlador: "TSA Materiais & Metalurgia — tsametalurgia.com.br",
-    perfil, matriculas, aulas_concluidas: progresso,
+    perfil, matriculas, aulas_concluidas: progresso, dias_de_estudo: estudo,
     guardado_so_neste_navegador: dadosDoNavegador(),
     observacoes: [
       "A senha não aparece aqui: ela é guardada pelo Google Firebase de forma criptografada e nem a TSA tem acesso a ela.",
@@ -585,6 +693,15 @@ export async function estatisticasVisitas() {
 }
 
 // ───────────────── utilidades de interface ─────────────────
+// Iniciais para o avatar: primeira letra do nome + primeira letra do primeiro sobrenome,
+// pulando "da", "de", "do", "das", "dos" e "e". Ex.: "Guilherme Dias da Fonseca" → "GD".
+export function iniciais(nome) {
+  const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return "?";
+  if (partes.length === 1) return partes[0].includes("@") ? partes[0].slice(0, 2).toUpperCase() : partes[0].charAt(0).toUpperCase();
+  const sobrenome = partes.slice(1).find((p) => !/^(da|de|do|das|dos|e|d')$/i.test(p)) || partes[1];
+  return (partes[0].charAt(0) + sobrenome.charAt(0)).toUpperCase();
+}
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }

@@ -1,4 +1,4 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, usoMateriais, estatisticasVisitas, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, souAdmin, sair, listarAlunos, definirMatricula, usoMateriais, estatisticasVisitas, esc, iniciais } from "./app.js";
 import { CATALOGO, aulasDoCurso } from "./catalogo.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
@@ -49,7 +49,7 @@ function desenharLista() {
   el.innerHTML = vis.map((a) => `
     <article class="adm-aluno">
       <div class="adm-id">
-        <span class="avatar">${esc((a.nome || a.email).slice(0, 2))}</span>
+        <span class="avatar">${esc(iniciais(a.nome || a.email))}</span>
         <div><b>${esc(a.nome || "(sem nome)")}${a.exemplo ? ' <small class="tag-ex">exemplo</small>' : ""}</b>
           <span>${esc(a.email)}</span>
           <small>Cadastro em ${esc(fmtData(a.criado_em))}</small></div>

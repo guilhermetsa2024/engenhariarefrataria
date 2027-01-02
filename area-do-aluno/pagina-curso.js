@@ -1,9 +1,9 @@
-import { MODO_DEMO, avisoDemo, exigirLogin, sair, cursosMatriculados, aulasConcluidas, marcarAula, guardarUltimaAula, linkDoVideo, linkDoMaterial, esc } from "./app.js";
+import { MODO_DEMO, avisoDemo, exigirLogin, sair, cursosMatriculados, aulasConcluidas, marcarAula, guardarUltimaAula, linkDoVideo, linkDoMaterial, esc, iniciais, registrarMinutos, enviarMinutos } from "./app.js";
 import { acharCurso, aulasDoCurso } from "./catalogo.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
-document.getElementById("avatar").textContent = u.nome.slice(0, 2);
+document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
 
 const qs = new URLSearchParams(location.search);
@@ -182,3 +182,11 @@ window.addEventListener("popstate", () => {
 });
 
 abrirAula(atual, false);
+
+// Calendário de estudo: conta o tempo com a aula aberta e a aba visível (a cada 30 s).
+// Com 5 minutos no dia, o dia ganha o check-in automático no painel.
+setInterval(() => { if (document.visibilityState === "visible" && document.hasFocus()) registrarMinutos(0.5); }, 30000);
+// ao sair da página ou trocar de aba, envia o que faltou
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarMinutos(); });
+addEventListener("pagehide", () => enviarMinutos());
+enviarMinutos();

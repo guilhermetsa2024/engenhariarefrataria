@@ -1,10 +1,10 @@
 import { MODO_DEMO, TERMOS_VERSAO, avisoDemo, exigirLogin, sair, meuPerfil, atualizarNome, aceitarTermos,
-  exportarMeusDados, confirmarIdentidade, excluirMinhaConta, trocarSenhaPorEmail, esc } from "./app.js";
+  exportarMeusDados, confirmarIdentidade, excluirMinhaConta, trocarSenhaPorEmail, esc, iniciais } from "./app.js";
 import { baixarDadosEmPDF } from "./pdf-dados.js";
 
 document.getElementById("demo").innerHTML = avisoDemo();
 const u = await exigirLogin();
-document.getElementById("avatar").textContent = u.nome.slice(0, 2);
+document.getElementById("avatar").textContent = iniciais(u.nome);
 document.getElementById("sair").onclick = async () => { await sair(); location.replace("index.html"); };
 
 const msg = document.getElementById("msg");

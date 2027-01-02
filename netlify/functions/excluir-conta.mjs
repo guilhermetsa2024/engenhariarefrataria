@@ -1,7 +1,7 @@
 // Função do Netlify: exclui a conta do aluno e todos os dados dele (LGPD, art. 18, VI).
 // Endereço: /api/excluir-conta   (POST, com o token de login do próprio aluno)
 //
-// Apaga: progresso, matrículas, sessão, perfil e o próprio login (Firebase Auth).
+// Apaga: progresso, calendário de estudo, matrículas, sessão, perfil e o próprio login (Firebase Auth).
 // Exige login confirmado há menos de 10 minutos (a página pede a senha ou o Google
 // de novo), para que um computador esquecido aberto não sirva para apagar a conta.
 import { resposta, firebaseAdmin } from "../lib/acesso.mjs";
@@ -52,6 +52,7 @@ export default async (req) => {
 
   try {
     await apagarConsulta(fb.db, fb.db.collection("progresso").where("user_id", "==", uid));
+    await apagarConsulta(fb.db, fb.db.collection("estudo").where("user_id", "==", uid));
     await apagarConsulta(fb.db, fb.db.collection("matriculas").where("user_id", "==", uid));
     await fb.db.doc(`sessoes/${uid}`).delete();
     await fb.db.doc(`perfis/${uid}`).delete();
