@@ -620,3 +620,13 @@ button{font:inherit;cursor:pointer}
 .cfg-tit{margin-bottom:14px}.cfg-tit h2{font-size:20px;font-weight:700}
 .cfg-tela .conta-bloco{margin-bottom:14px}
 .cfg-tela .conta-bloco:last-child{margin-bottom:0}
+.cfg.cfg-sozinha{grid-template-columns:minmax(0,760px)}
+.faq{display:grid}
+.faq details{border-top:1px solid var(--line);padding:2px 0}
+.faq details:first-child{border-top:0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-size:15px;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+.faq details[open] summary::after{content:"−";color:var(--accent)}
+.faq details p{padding:0 0 14px;color:var(--ink2);font-size:14.5px;line-height:1.6}
+.faq a{color:var(--accent)}
